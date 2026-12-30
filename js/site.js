@@ -896,6 +896,9 @@ $('deployForm').addEventListener('submit', e => {
   // Every square is its own particle with its own speed, patience and home in the open space.
   const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, k: 28 + Math.random() * 50, d: Math.random() * 0.5, gp: 0, v: 2 + Math.random() * 3 }));
   let active = false, lastScroll = -1e9, lastY = scrollY, last = 0, gather = 0;
+  let bgx = -999, bgy = -999;
+  addEventListener('pointermove', e => { bgx = e.clientX; bgy = e.clientY; }, { passive: true });
+  addEventListener('pointerleave', () => { bgx = bgy = -999; });
   // Scrolling kicks every square: the figure breaks apart and the squares scatter into the background.
   addEventListener('scroll', () => {
     const dy = scrollY - lastY; lastY = scrollY; lastScroll = performance.now();
@@ -908,6 +911,21 @@ $('deployForm').addEventListener('submit', e => {
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), t = now / 1000; last = now;
+    // The backdrop: a quiet grid of dots that drifts slower than the page. Each dot is really a number:
+    // they surface under the pointer (attention), along a slow diagonal sweep, and in the odd sparkle.
+    {
+      const gc = 34, off = (scrollY * 0.25) % gc, rowBase = Math.floor((scrollY * 0.25) / gc), band = (((t * 0.07) % 1.5) - 0.25) * (W + H);
+      g.font = '400 11px "Fira Code", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let r = -1; r <= H / gc + 1; r++) for (let c = 0; c <= W / gc; c++) {
+        const x = c * gc + gc / 2, y = r * gc + gc / 2 - off, hsh = (((c + 11) * 73856093) ^ ((r + rowBase + 7) * 19349663)) >>> 0;
+        let a = 0; const dp = Math.hypot(x - bgx, y - bgy);
+        if (dp < 170) a = (1 - dp / 170) * 0.6;
+        if (!REDUCED) { const db = Math.abs(x + y - band); if (db < 90) a = Math.max(a, (1 - db / 90) * 0.18); if ((hsh + Math.floor(t * 1.2 + (hsh % 7))) % 131 === 0) a = Math.max(a, 0.32); }
+        if (a > 0.03) { g.globalAlpha = a; g.fillStyle = '#f5f5f5'; g.fillText(String(((hsh >>> 3) + (dp < 170 && !REDUCED ? Math.floor(t * 3) : 0)) % 10), x, y); }
+        else { g.globalAlpha = 1; g.fillStyle = '#202020'; g.fillRect(x - 1, y - 1, 2, 2); }
+      }
+      g.globalAlpha = 1;
+    }
     const show = ss(0.02, 0.2, cl(scrollY / (H * 0.7)));
     heroCv.style.opacity = String(1 - show);
     if (show <= 0) { active = false; return; }
@@ -936,6 +954,9 @@ $('deployForm').addEventListener('submit', e => {
         const ang = Math.sin(p.x * 0.004 + t * 0.3 + p.ph) * 3 + Math.cos(p.y * 0.005 - t * 0.2) * 2;
         let ax = Math.cos(ang) * 46 + (p.fx * W - p.x) * 0.22, ay = Math.sin(ang) * 46 + (p.fy * H - p.y) * 0.22;
         if (hero || shape) { ax = lp(ax, (tx - p.x) * p.k, p.gp); ay = lp(ay, (ty - p.y) * p.k, p.gp); }
+        // squares shy away from the pointer
+        const qx = p.x - bgx, qy = p.y - bgy, qd = Math.hypot(qx, qy);
+        if (qd < 130 && qd > 1) { const f = (1 - qd / 130) * 1400 * (1 - p.gp * 0.6); ax += (qx / qd) * f; ay += (qy / qd) * f; }
         const damp = Math.exp(-dt * lp(1.3, 11, p.gp));
         p.vx = (p.vx + ax * dt) * damp; p.vy = (p.vy + ay * dt) * damp; p.x += p.vx * dt; p.y += p.vy * dt;
       }
