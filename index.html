@@ -345,7 +345,8 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .trk { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; z-index: 45; pointer-events: none; transform: translateY(110%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 .trk.on { transform: none; }
 .trk canvas { width: 100%; height: 72px; display: block; image-rendering: pixelated; }
-.trk .bubble { bottom: 80px; left: 12px; max-width: min(300px, calc(100vw - 24px)); }
+.travel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 44; pointer-events: none; }
+.trk .bubble { bottom: 216px; left: 12px; max-width: min(300px, calc(100vw - 24px)); }
 .trk .ctl { pointer-events: auto; position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; background: rgba(18,18,18,.92); border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 14px; font: 400 12px var(--mono); color: var(--mut); }
 .trk .ctl button { font: 400 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
 .trk .ctl button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -492,6 +493,7 @@ footer { padding-bottom: 120px; }
   </div>
 </div>
 
+<canvas class="travel" id="travel" aria-hidden="true"></canvas>
 <div class="trk" id="comp" aria-label="Guide">
   <canvas id="walk" aria-hidden="true"></canvas>
   <div class="bubble" id="compSay" aria-live="polite"></div>
@@ -1243,7 +1245,6 @@ window.drawAgents = now => {
 /* ---------- the flow: K7 walks the page with you ---------- */
 const STAGE_IDS = ['top', 'about', 'work', 'projects', 'cases', 'contacts'];
 const STAGE_NAMES = ['ingest', 'embed', 'train', 'infer', 'evaluate', 'deploy'];
-const SCENE = [null, 'about', 'work', 'friends', 'cases', 'footer'];
 const LINES = [
   'Hi! I’m K7. This page is a pipeline. Walk with me.',
   'Embed: who Krishna is, as features. 98.38% accuracy, 139 workflows, all behind evals.',
@@ -1281,13 +1282,6 @@ window.drawWalker = now => {
   for (let i = 0; i < 6; i++) { const fx = pad + (i / 5) * span, done = i <= sp; g.fillStyle = done ? '#f5f5f5' : '#3d3d3d'; g.fillRect(Math.round(fx), H - 12, 3, 12); g.fillRect(Math.round(fx) + 3, H - 12, 9, 6); if (W >= 700) { g.fillStyle = done ? '#a6a6a6' : '#5c5c5c'; g.fillText(STAGE_NAMES[i], fx + 6, H - 18); } }
   const target = pad + (sp / 5) * span; wk.x = REDUCED ? target : lp(wk.x, target, 0.2);
   const moving = !REDUCED && now - wk.lastMove < 160, step = moving && Math.floor(t * 9) % 2, jump = now - wk.jump < 240 ? 2 : 0;
-  const kx = Math.round(wk.x / U) - 6, bob = moving ? step : 0;
-  g.save(); g.translate((kx - 1) * U, -jump * U);
-  // dark outline so K7 stays readable over any content
-  g.fillStyle = 'rgba(18,18,18,.85)'; g.fillRect(0, (8 + bob) * U, 14 * U, 16 * U);
-  MINI.forEach((row, j) => { let r = row; if (j === 13 && step) r = '..bb....bb..'; [...r].forEach((ch, i) => { if (ch === '.') return; let col = MC[ch]; if (ch === 'e' && !REDUCED && (t % 3.6) > 3.45) col = '#1c1c1c'; if (ch === 'a') col = Math.floor(t * 2) % 2 ? '#f5f5f5' : '#5c5c5c'; box(g, 1 + i, 9 + j + bob, 1, 1, col); }); });
-  const scene = SCENE[Math.floor(sp + 0.0001)]; if (scene && PROPS[scene] && !moving) PROPS[scene](g, REDUCED ? 1 : t);
-  g.restore();
   compSay.style.left = `${Math.max(12, Math.min(W - 312, wk.x - 20))}px`;
 };
 
@@ -1358,6 +1352,65 @@ $('deployForm').addEventListener('submit', e => {
   e.target.reset();
 });
 
+/* ---------- K7 travels with you and changes shape ----------
+   One set of number-squares follows the scroll. In the hero it is K7; on the way down it
+   breaks into coarse pixels and reassembles as a new shape for each stage:
+   robot → person (about) → document (work) → speech bubble (projects) → check mark (case studies) → rocket (contact). */
+{
+  const TW = K7W, TH = K7H;
+  const fromFn = fn => { const out = []; for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) { const v = fn(x, y); if (v >= 0) out.push([x, y, v, 1]); } return out; };
+  const ell = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+  const seg = (x, y, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, t = cl(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)); return Math.hypot(x - x1 - t * dx, y - y1 - t * dy); };
+  const robot = k7Target(0, false, 0, 'idle');
+  const SHAPES = [
+    fromFn((x, y) => robot[y][x]),
+    // person: head and shoulders
+    fromFn((x, y) => ell(x, y, 12.5, 9, 5.6, 6) ? (y > 11 && Math.abs(x - 12.5) < 3 && y < 13 ? 3 : 7) : (y >= 17 && ell(x, y, 12.5, 30, 11.5, 13) ? 5 : -1)),
+    // document: a page with a folded corner and lines of text
+    fromFn((x, y) => { if (x < 5 || x > 20 || y < 2 || y > 27) return -1; if (x + (7 - y) > 20 && y < 7) return x + (7 - y) === 21 ? 4 : -1; if (y >= 9 && y <= 23 && y % 3 === 0 && x >= 8 && x <= (y % 2 ? 15 : 17)) return 2; return 7; }),
+    // speech bubble with three dots
+    fromFn((x, y) => { const inBox = x >= 2 && x <= 23 && y >= 5 && y <= 19 && !((x === 2 || x === 23) && (y === 5 || y === 19)); if (inBox) return (y === 12 || y === 13) && [7, 8, 12, 13, 17, 18].includes(x) ? 1 : 7; return y >= 20 && y <= 24 && x >= 6 && x <= 6 + (24 - y) ? 7 : -1; }),
+    // check mark inside a ring
+    fromFn((x, y) => { if (Math.min(seg(x, y, 6, 15, 11, 21), seg(x, y, 11, 21, 20, 8)) < 1.5) return 9; const r = Math.hypot(x - 12.5, y - 14.5); return r > 11.6 && r < 13.2 ? 4 : -1; }),
+    // rocket with a window, fins and a flame
+    fromFn((x, y) => { if (ell(x, y, 12.5, 2, 1, 1.5)) return 9; if (ell(x, y, 12.5, 11, 4.6, 9.5) && y <= 19) return ell(x, y, 12.5, 9, 1.9, 1.9) ? 1 : 7; if (y >= 14 && y <= 20 && ((x >= 5 && x <= 8 && x >= 22 - y) || (x >= 17 && x <= 20 && x <= y + 3))) return 5; if (y >= 20 && y <= 27 && Math.abs(x - 12.5) <= (28 - y) * 0.42) return y < 23 ? 9 : 6; return -1; }),
+  ];
+  const N = Math.max(...SHAPES.map(s => s.length));
+  // Every particle has a cell in every shape; spare particles hide on top of a real one.
+  const MAPS = SHAPES.map(s => Array.from({ length: N }, (_, i) => (i < s.length ? s[i] : [...s[(i * 7) % s.length].slice(0, 3), 0])));
+  const NOISE = Array.from({ length: N }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1]);
+  const cv = $('travel'), g = cv.getContext('2d'), heroCv = $('k7');
+  let sps = 0;
+  window.drawTravel = () => {
+    const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    const h = cl(scrollY / (H * 0.7)), show = ss(0.02, 0.2, h);
+    heroCv.style.opacity = String(1 - show);
+    if (show <= 0) { sps = 0; return; }
+    sps = lp(sps, stagePos(), 0.18);
+    const i = Math.min(4, Math.floor(sps)), f = Math.min(1, sps - i);
+    const m = ss(0.55, 1, f), sc = Math.sin(Math.PI * m);         // sc: how broken-up the figure is right now
+    const A = MAPS[i], B = MAPS[i + 1];
+    const cell = W < 700 ? 3 : 4, pad = 28, span = Math.max(120, W - pad - (W < 700 ? 150 : 270));
+    const dx = Math.max(8, pad + (sps / 5) * span - (TW * cell) / 2), dy = H - 84 - TH * cell;
+    const hr = heroCv.getBoundingClientRect(), hcs = hr.width / TW, hch = hr.height / TH, hs = Math.min(hcs, hch) * 0.86;
+    const k = ss(0, 1, h), size = lp(hs, cell - 0.5, k) * (1 + sc * 1.6), snap = cell * (1 + sc * 3);
+    g.font = `500 ${size * 0.52}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let p = 0; p < N; p++) {
+      const a = A[p], b = B[p], al = lp(a[3], b[3], m) * show; if (al < 0.03) continue;
+      const x = lp(a[0], b[0], m), y = lp(a[1], b[1], m), v = lp(a[2], b[2], m);
+      let px = dx + (x + 0.5) * cell + NOISE[p][0] * sc * 70, py = dy + (y + 0.5) * cell + NOISE[p][1] * sc * 55;
+      if (sc > 0.02) { px = Math.round(px / snap) * snap; py = Math.round(py / snap) * snap; }   // coarse pixels while it re-forms
+      px = lp(hr.left + (x + 0.5) * hcs, px, k); py = lp(hr.top + (y + 0.5) * hch, py, k);
+      const c = Math.round(26 + v * 25.5);
+      g.globalAlpha = al; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px - size / 2, py - size / 2, size, size);
+      if (size >= 12) { g.fillStyle = v > 5 ? '#121212' : '#cfcfcf'; g.fillText(String(Math.round(v)), px, py); }
+    }
+    g.globalAlpha = 1;
+  };
+}
+
 // One loop draws whatever is visible.
 const t0 = performance.now();
 function loop(now) {
@@ -1365,7 +1418,7 @@ function loop(now) {
   live.forEach((c, canvas) => { if (c.vis) paint(canvas, c.art, time + (canvas.dataset.zoom ? 2.5 : 0)); });
   if (modalArt) paint($('mcanvas'), modalArt, time);
   const pa = livePeek(); if (pa) paint($('peekc'), pa, time);
-  window.drawK7(now); window.drawAgents(now); window.drawWalker(now); window.drawPins(); window.drawFx(now);
+  window.drawK7(now); window.drawAgents(now); window.drawWalker(now); window.drawTravel(); window.drawPins(); window.drawFx(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
