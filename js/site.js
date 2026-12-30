@@ -767,7 +767,7 @@ const LINES = [
   'Deploy: write Krishna a message and I’ll ship it.',
 ];
 const comp = $('comp'), compSay = $('compSay'), compSt = $('compSt'), walkCv = $('walk');
-let tourOn = false, curStage = -1;
+let tourOn = false, curStage = -1, pendingSay = null, sayT = 0, pinWas = false;
 const wk = { x: 40, lastMove: 0, lastY: scrollY, jump: 0 };
 function sayStage(text, ms = 5200) { compSay.textContent = text; compSay.classList.add('on'); clearTimeout(compSay._t); compSay._t = setTimeout(() => compSay.classList.remove('on'), ms); }
 function narrate(i) {
@@ -775,7 +775,7 @@ function narrate(i) {
   compSt.textContent = `${String(i + 1).padStart(2, '0')} ${STAGE_NAMES[i]}`;
   $('compNext').textContent = i === 5 ? 'Top ↑' : 'Next →';
   $('compPrev').disabled = i === 0;
-  wk.jump = performance.now(); sayStage(LINES[i]); blip(600 + i * 60);
+  wk.jump = performance.now(); pendingSay = i === 0 ? null : LINES[i]; compSay.classList.remove('on'); blip(600 + i * 60);
 }
 // Where you are in the page: stage index plus how far through it (e.g. 2.4).
 function stagePos() {
@@ -784,7 +784,9 @@ function stagePos() {
   return i < 5 ? i + cl((scrollY - tops[i]) / Math.max(1, tops[i + 1] - tops[i])) : 5;
 }
 const stageNow = () => Math.floor(stagePos() + 0.0001);
-const updateComp = () => { narrate(stageNow()); comp.classList.toggle('on', tourOn || scrollY > innerHeight * 0.3); if (Math.abs(scrollY - wk.lastY) > 2) { wk.lastMove = performance.now(); wk.lastY = scrollY; } };
+const updateComp = () => { narrate(stageNow());
+  if (window.pinOn && !pinWas) pendingSay = 'This one runs on your scroll. Keep going ↓'; pinWas = !!window.pinOn;
+  clearTimeout(sayT); if (pendingSay) sayT = setTimeout(() => { if (pendingSay) { sayStage(pendingSay); pendingSay = null; } }, 450); comp.classList.toggle('on', tourOn || scrollY > innerHeight * 0.3); if (Math.abs(scrollY - wk.lastY) > 2) { wk.lastMove = performance.now(); wk.lastY = scrollY; } };
 addEventListener('scroll', () => requestAnimationFrame(updateComp), { passive: true });
 
 window.drawWalker = now => {
@@ -795,19 +797,19 @@ window.drawWalker = now => {
   for (let i = 0; i < 6; i++) { const fx = pad + (i / 5) * span, done = i <= sp; g.fillStyle = done ? '#f5f5f5' : '#3d3d3d'; g.fillRect(Math.round(fx), H - 12, 3, 12); g.fillRect(Math.round(fx) + 3, H - 12, 9, 6); if (W >= 700) { g.fillStyle = done ? '#a6a6a6' : '#5c5c5c'; g.fillText(STAGE_NAMES[i], fx + 6, H - 18); } }
   const target = pad + (sp / 5) * span; wk.x = REDUCED ? target : lp(wk.x, target, 0.2);
   const moving = !REDUCED && now - wk.lastMove < 160, step = moving && Math.floor(t * 9) % 2, jump = now - wk.jump < 240 ? 2 : 0;
-  compSay.style.left = `${Math.max(12, Math.min(W - 312, wk.x - 20))}px`;
 };
 
 const pinEls = [...document.querySelectorAll('.pin')];
-window.drawPins = () => pinEls.forEach(el => {
+window.drawPins = () => { window.pinOn = false; pinEls.forEach(el => {
   const P = PINS[el.dataset.pin]; if (!P) return;
   const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  if (r.top <= 90 && r.bottom >= innerHeight - 10) window.pinOn = true;
   const p = cl((80 - r.top) / Math.max(1, r.height - innerHeight + 80));
   paint(el.querySelector('canvas'), P.art, p * P.T * 0.999, true);
   let on = 0; P.steps.forEach(([a], i) => { if (p >= a) on = i; });
   el.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === on));
   const bar = el.querySelector('.bar i'); if (bar) bar.style.width = `${p * 100}%`;
-});
+}); };
 
 // Stage changes dissolve into digits; the ending launches K7 on a trail of numbers.
 const wipe = $('wipe'), wg2 = wipe.getContext('2d');
@@ -848,7 +850,7 @@ const goStage = i => { i = Math.max(0, Math.min(5, i)); pixelWipe(() => { const 
 $('startTour').addEventListener('click', () => { tourOn = true; k7Mood('happy', 1200); k7Say('follow me!'); goStage(1); setTimeout(updateComp, 900); });
 $('compNext').addEventListener('click', () => { const i = stageNow(); if (i >= 5) { tourOn = false; goStage(0); } else goStage(i + 1); });
 $('compPrev').addEventListener('click', () => goStage(stageNow() - 1));
-narrate(0); compSay.classList.remove('on'); updateComp();
+narrate(0); pendingSay = null; compSay.classList.remove('on'); updateComp();
 
 // Deploy: compose an email from the form, then launch.
 $('deployForm').addEventListener('submit', e => {
@@ -898,7 +900,7 @@ $('deployForm').addEventListener('submit', e => {
   // the square simply eases from wherever it is drifting to its place, and eases back out again.
   const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, wasWant = false;
+  let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, wasWant = false, holdS = 0, holdStage = -1, pinK = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
   addEventListener('pointermove', e => { bgx = e.clientX; bgy = e.clientY; }, { passive: true });
@@ -997,7 +999,9 @@ $('deployForm').addEventListener('submit', e => {
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), t = now / 1000; last = now;
-    const dS = scrollY - prevS; prevS = scrollY;
+    // While a pinned scene is running, the page isn't moving, so the squares shouldn't react to the scroll either.
+    const pin = !!window.pinOn, dS = pin ? 0 : scrollY - prevS; prevS = scrollY;
+    pinK += ((pin ? 1 : 0) - pinK) * (1 - Math.exp(-dt * 4));
     drawWorld(W, H, t, dt, now);
     const show = ss(0.02, 0.2, cl(scrollY / (H * 0.7)));
     heroCv.style.opacity = String(1 - show);
@@ -1008,8 +1012,11 @@ $('deployForm').addEventListener('submit', e => {
     const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[stage];
     const cell = Math.round(cl(Math.min(W, H) / 52, 7, 15)), fw = TW * cell, fh = TH * cell;
     const ox = Math.round(W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
-    const want = idle && (hero || !!shape);
-    if (want && !wasWant) wantSince = now; wasWant = want;
+    // A shape forms once the scroll rests, then holds through small scroll movements; it only lets go
+    // after a real move (about 160px) or a change of section. Pinned scenes keep the squares drifting.
+    const held = wasWant && stage === holdStage && Math.abs(scrollY - holdS) < 160;
+    const want = !pin && (hero || !!shape) && (idle || held);
+    if (want && !wasWant) { wantSince = now; holdS = scrollY; holdStage = stage; } wasWant = want;
     for (let i = 0; i < N; i++) {
       const p = P[i];
       if (!REDUCED) {
@@ -1032,7 +1039,7 @@ $('deployForm').addEventListener('submit', e => {
       let x = lp(p.fx, tx, e), y = lp(p.fy, ty, e);
       if (e > 0 && e < 1) { const dx = tx - p.fx, dy = ty - p.fy, dl = Math.hypot(dx, dy) || 1, amp = Math.sin(Math.PI * e) * p.arc * Math.min(1, dl / 300); x += (-dy / dl) * amp; y += (dx / dl) * amp; }   // a gentle curved path
       const size = lp(cell * 0.45 * near, ts, e), val = lp(p.v, tv, e), c = Math.round(18 + val * 25.5 * lp(0.45 * near, bright, e));
-      g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`;
+      g.globalAlpha = show * lp(1, 0.35, pinK); g.fillStyle = `rgb(${c},${c},${c})`;
       if (e >= 1) g.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
       else g.fillRect(x - size / 2, y - size / 2, size, size);
     }
