@@ -344,7 +344,7 @@ $('tl').innerHTML = WORK.map(([y, sm, co, role, to]) => `<a href="#${to}"><span 
 $('projlist').insertAdjacentHTML('beforeend', PROJECTS.map((p, i) => `<article class="proj${i % 2 ? ' flip' : ''}">
   <div class="info rv"><div class="agent" data-agent="${p.agent}"><canvas aria-hidden="true"></canvas><div class="bubble"></div><span class="tag"></span></div><h3>${esc(p.t)}</h3><div class="tags">${p.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div><p>${emph(p.d)}</p>
     <div class="go">${p.link ? `<a class="pill" href="${p.link}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a><a class="arw" href="${p.link}" target="_blank" rel="noopener" aria-label="${esc(p.t)} on GitHub">↗</a>` : `<span class="pill ghost">${esc(p.linkLabel)}</span>`}</div></div>
-  <div class="collage rv"><div class="ptile big"><span class="tag">live demo</span><canvas data-art="${p.art}"></canvas></div><div class="ptile tall"><div class="stat"><b>${esc(p.stat[0])}</b><span>${esc(p.stat[1])}</span></div></div><div class="ptile wide"><span class="tag">stack</span><div class="stat"><span style="font-family:var(--mono);color:var(--fg)">${p.tags.join(' / ')}</span></div></div><div class="ptile sm"><canvas data-art="${p.art}" data-zoom="1"></canvas></div></div>
+  <div class="collage rv"><div class="ptile lg"><span class="tag">live demo</span><canvas data-art="${p.art}"></canvas></div><div class="ptile tall"><div class="stat"><b>${esc(p.stat[0])}</b><span>${esc(p.stat[1])}</span></div></div><div class="ptile wide"><span class="tag">stack</span><div class="stat"><span style="font-family:var(--mono);color:var(--fg)">${p.tags.join(' / ')}</span></div></div><div class="ptile sm"><canvas data-art="${p.art}" data-zoom="1"></canvas></div></div>
 </article>`).join(''));
 
 // Case studies grid, with filters.
@@ -890,6 +890,10 @@ $('deployForm').addEventListener('submit', e => {
     fromFn((x, y) => { if (Math.min(seg(x, y, 6, 15, 11, 21), seg(x, y, 11, 21, 20, 8)) < 1.5) return 9; const r = Math.hypot(x - 12.5, y - 14.5); return r > 11.6 && r < 13.2 ? 4 : -1; }),
     // rocket with a window, fins and a flame
     fromFn((x, y) => { if (ell(x, y, 12.5, 2, 1, 1.5)) return 9; if (ell(x, y, 12.5, 11, 4.6, 9.5) && y <= 19) return ell(x, y, 12.5, 9, 1.9, 1.9) ? 1 : 7; if (y >= 14 && y <= 20 && ((x >= 5 && x <= 8 && x >= 22 - y) || (x >= 17 && x <= 20 && x <= y + 3))) return 5; if (y >= 20 && y <= 27 && Math.abs(x - 12.5) <= (28 - y) * 0.42) return y < 23 ? 9 : 6; return -1; }),
+    // microphone (voice agent)
+    fromFn((x, y) => { if (ell(x, y, 12.5, 9, 4.6, 8.2)) return y % 3 === 0 && y < 13 && Math.abs(x - 12.5) < 3.5 ? 3 : 7; const r = Math.hypot(x - 12.5, y - 11); if (y >= 11 && r > 7.2 && r < 8.8) return 5; if (y >= 19 && y <= 24 && (x === 12 || x === 13)) return 5; return y >= 25 && y <= 26 && x >= 8 && x <= 17 ? 6 : -1; }),
+    // satellite (research)
+    fromFn((x, y) => { if (x >= 10 && x <= 15 && y >= 12 && y <= 19) return x >= 12 && x <= 13 && y >= 15 && y <= 16 ? 2 : 7; if (y >= 13 && y <= 18 && ((x >= 1 && x <= 8) || (x >= 17 && x <= 24))) return (x % 3 === 1 || y === 15) ? 3 : 5; if (y === 15 && (x === 9 || x === 16)) return 5; if ((x === 12 || x === 13) && y >= 8 && y <= 11) return 5; const r = Math.hypot(x - 12.5, y - 8); if (y <= 8 && r > 3.2 && r < 4.8) return 6; return ell(x, y, 12.5, 2, 1, 1) ? 9 : -1; }),
   ];
   const N = Math.max(...SHAPES.map(s => s.length));
   SHAPES.forEach(s => s.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
@@ -900,6 +904,7 @@ $('deployForm').addEventListener('submit', e => {
   // the square simply eases from wherever it is drifting to its place, and eases back out again.
   const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const projEls = [...document.querySelectorAll('.proj')];
   let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, wasWant = false, holdS = 0, holdStage = -1, pinK = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
@@ -1009,14 +1014,18 @@ $('deployForm').addEventListener('submit', e => {
     const hr = heroCv.getBoundingClientRect(), hcs = hr.width / TW, hch = hr.height / TH, hs = Math.min(hcs, hch) * 0.86;
     if (!active) { active = true; for (const p of P) p.gp = 1; }   // they begin as K7, then let go
     const stage = Math.min(5, Math.floor(stagePos() + 0.0001)), idle = REDUCED || now - lastScroll > 320;
-    const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[stage];
+    // In the projects section the shape follows the project you are looking at:
+    // Eurus → speech bubble, Pam → microphone, satellite research → satellite.
+    let shapeIdx = stage;
+    if (stage === 3) { let best = 0, bd = 1e9; projEls.forEach((el, k) => { const r = el.getBoundingClientRect(), dd = Math.abs((r.top + r.bottom) / 2 - H / 2); if (dd < bd) { bd = dd; best = k; } }); shapeIdx = [3, 6, 7][best] || 3; }
+    const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[shapeIdx];
     const cell = Math.round(cl(Math.min(W, H) / 52, 7, 15)), fw = TW * cell, fh = TH * cell;
     const ox = Math.round(W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
     // A shape forms once the scroll rests, then holds through small scroll movements; it only lets go
     // after a real move (about 160px) or a change of section. Pinned scenes keep the squares drifting.
-    const held = wasWant && stage === holdStage && Math.abs(scrollY - holdS) < 160;
+    const held = wasWant && shapeIdx === holdStage && Math.abs(scrollY - holdS) < 160;
     const want = !pin && (hero || !!shape) && (idle || held);
-    if (want && !wasWant) { wantSince = now; holdS = scrollY; holdStage = stage; } wasWant = want;
+    if (want && !wasWant) { wantSince = now; holdS = scrollY; holdStage = shapeIdx; } wasWant = want;
     for (let i = 0; i < N; i++) {
       const p = P[i];
       if (!REDUCED) {
