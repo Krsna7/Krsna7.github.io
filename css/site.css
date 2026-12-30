@@ -343,11 +343,15 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 @media (max-width: 560px) { .trk .ctl span { display: none; } .trk .ctl { padding-left: 6px; } }
 footer { padding-bottom: 120px; }
 
-/* One rhythm between sections: every section starts the same distance below the one before,
-   with enough open space for the pixel shapes in the background to show through. */
-:root { --gap: clamp(120px, 30vh, 340px); --inner: clamp(56px, 8vw, 96px); }
+/* One rhythm for the whole page: sections and projects are all separated by the same gap. */
+:root { --gap: clamp(96px, 18vh, 200px); }
 main > section { padding: var(--gap) 0 0; }
-main > section.hero { padding-top: clamp(40px, 7vw, 80px); }
+main > section.hero { padding-top: clamp(32px, 5vw, 64px); }
 main { display: block; padding-bottom: var(--gap); }
-.proj, .pin { margin-bottom: var(--inner); }
+.proj, .pin { margin-bottom: var(--gap); }
 .proj:last-child, #pinPipe .pin { margin-bottom: 0; }
+/* the hero figure should not add empty space of its own above the first gap */
+.hero-split { align-items: start; }
+.k7 canvas { max-height: 62vh; width: auto; max-width: 100%; margin: 0 auto; }
+.label { margin-bottom: 20px; }
+.head-row { margin-bottom: 8px; }

@@ -858,7 +858,7 @@ $('deployForm').addEventListener('submit', e => {
    One set of free number-squares lives in the page background. Scrolling scatters them;
    when you stop, they gather into the shape for the section you are in. In the hero it is K7; on the way down it
    breaks into coarse pixels and reassembles as a new shape for each stage:
-   robot → person (about) → document (work) → speech bubble (projects) → check mark (case studies) → rocket (contact). */
+   robot → person (about) → briefcase (work) → speech bubble (projects) → check mark (case studies) → rocket (contact). */
 {
   const TW = K7W, TH = K7H;
   const fromFn = fn => { const out = []; for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) { const v = fn(x, y); if (v >= 0) out.push([x, y, v, 1]); } return out; };
@@ -869,8 +869,8 @@ $('deployForm').addEventListener('submit', e => {
     fromFn((x, y) => robot[y][x]),
     // person: head and shoulders
     fromFn((x, y) => ell(x, y, 12.5, 9, 5.6, 6) ? (y > 11 && Math.abs(x - 12.5) < 3 && y < 13 ? 3 : 7) : (y >= 17 && ell(x, y, 12.5, 30, 11.5, 13) ? 5 : -1)),
-    // document: a page with a folded corner and lines of text
-    fromFn((x, y) => { if (x < 5 || x > 20 || y < 2 || y > 27) return -1; if (x + (7 - y) > 20 && y < 7) return x + (7 - y) === 21 ? 4 : -1; if (y >= 9 && y <= 23 && y % 3 === 0 && x >= 8 && x <= (y % 2 ? 15 : 17)) return 2; return 7; }),
+    // briefcase (work experience)
+    fromFn((x, y) => { if (y >= 5 && y <= 9 && x >= 9 && x <= 16) return (y === 5 || x === 9 || x === 16) && !(y === 5 && (x === 9 || x === 16)) ? 5 : -1; if (x < 3 || x > 22 || y < 10 || y > 24) return -1; if ((x === 3 || x === 22) && (y === 10 || y === 24)) return -1; if ((x === 12 || x === 13) && y >= 15 && y <= 17) return 2; return y === 16 ? 3 : 7; }),
     // speech bubble with three dots
     fromFn((x, y) => { const inBox = x >= 2 && x <= 23 && y >= 5 && y <= 19 && !((x === 2 || x === 23) && (y === 5 || y === 19)); if (inBox) return (y === 12 || y === 13) && [7, 8, 12, 13, 17, 18].includes(x) ? 1 : 7; return y >= 20 && y <= 24 && x >= 6 && x <= 6 + (24 - y) ? 7 : -1; }),
     // check mark inside a ring
