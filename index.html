@@ -317,7 +317,48 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .judge-wrap .bubble::after { left: auto; right: 14px; }
 @media (max-width: 560px) { .agent .bubble { left: 0; bottom: 120px; } .judge-wrap .bubble { right: 0; } }
 #k7 { cursor: pointer; }
+
+/* ---------- v3: one idea (everything is numbers), an intro, a scroll story ---------- */
+.intro { display: none; position: fixed; inset: 0; z-index: 200; background: #121212; transition: opacity .5s; }
+.intro-on .intro { display: block; }
+.intro.out { opacity: 0; pointer-events: none; }
+.intro canvas { width: 100%; height: 100%; display: block; }
+.intro p { position: absolute; left: 0; right: 0; bottom: 12vh; margin: 0; text-align: center; font: 400 16px var(--mono); color: var(--fg); opacity: 0; transition: opacity .4s; padding: 0 16px; }
+.intro p.on { opacity: 1; }
+.intro button { position: absolute; right: 20px; bottom: 20px; font: 400 13px var(--mono); color: var(--mut); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+/* sound toggle */
+.snd { font: 400 12.5px var(--mono); color: var(--mut); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+.snd[aria-pressed=true] { color: var(--fg); border-color: var(--fg); }
+/* pinned scenes: the screen holds still and your scroll runs the system */
+.pin { height: 300vh; position: relative; margin-bottom: clamp(64px, 9vw, 110px); }
+.pin .stick { position: sticky; top: 72px; height: calc(100vh - 72px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: 24px clamp(24px, 5vw, 64px); align-items: center; }
+.pin h3 { margin: 0; font: 600 clamp(22px, 2.6vw, 32px)/1.2 var(--mono); text-wrap: balance; }
+.pin .screen { position: relative; aspect-ratio: 16 / 10; max-height: 72vh; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #1f1f1f; }
+.pin canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pin ol { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 6px; font: 400 14px var(--mono); color: var(--mut); }
+.pin li { padding: 8px 12px; border-left: 2px solid var(--line); }
+.pin li.on { color: var(--fg); border-color: var(--fg); background: var(--bg2); }
+.pin .bar { height: 2px; background: var(--line); margin-top: 18px; }
+.pin .bar i { display: block; height: 100%; width: 0; background: var(--fg); }
+@media (max-width: 860px) { .pin .stick { grid-template-columns: minmax(0, 1fr); align-content: center; } .pin li:not(.on) { display: none; } }
+/* K7 walks along the bottom of the screen as you scroll */
+.trk { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; z-index: 45; pointer-events: none; transform: translateY(110%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.trk.on { transform: none; }
+.trk canvas { width: 100%; height: 72px; display: block; image-rendering: pixelated; }
+.trk .bubble { bottom: 80px; left: 12px; max-width: min(300px, calc(100vw - 24px)); }
+.trk .ctl { pointer-events: auto; position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; background: rgba(18,18,18,.92); border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 14px; font: 400 12px var(--mono); color: var(--mut); }
+.trk .ctl button { font: 400 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+.trk .ctl button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+@media (max-width: 560px) { .trk .ctl span { display: none; } .trk .ctl { padding-left: 6px; } }
+footer { padding-bottom: 120px; }
 </style>
+<meta property="og:title" content="Krishna Nimmala · AI Engineer">
+<meta property="og:description" content="Multi-agent systems, RAG, voice agents and the evals that keep them honest.">
+<meta property="og:image" content="https://krsna7.github.io/og.png">
+<meta property="og:url" content="https://krsna7.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23121212'/%3E%3Crect x='7' y='1' width='2' height='2' fill='%23f5f5f5'/%3E%3Crect x='3' y='4' width='10' height='8' fill='%23d9d9d9'/%3E%3Crect x='4' y='5' width='8' height='6' fill='%231c1c1c'/%3E%3Crect x='5' y='7' width='2' height='2' fill='%23f5f5f5'/%3E%3Crect x='9' y='7' width='2' height='2' fill='%23f5f5f5'/%3E%3Crect x='4' y='13' width='8' height='2' fill='%238f8f8f'/%3E%3C/svg%3E">
+<script>(function(){var s=0;try{s=sessionStorage.getItem('k7-intro')}catch(e){}if(!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},7000)}})()</script>
 </head>
 <body>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -329,20 +370,17 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
     <nav class="main" aria-label="Main">
       <a href="#about">About</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#cases">Case studies</a><a href="#contacts">Contacts</a>
     </nav>
-    <div class="right-bar"><span class="now"><i></i><span id="clock">Hyderabad · IST</span></span><a class="res" href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a></div>
+    <div class="right-bar"><button class="snd" type="button" id="snd" aria-pressed="false" aria-label="Sound">♪ off</button><span class="now"><i></i><span id="clock">Hyderabad · IST</span></span><a class="res" href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a></div>
   </div>
-  <div class="pipe" aria-label="This page as an ML pipeline"><div class="wrap" id="pipebar"><span class="rail"></span><span class="pkt" id="pkt"></span></div></div>
 </header>
 
 <main id="top">
   <!-- Hero: the split headline, the goal, socials and featured case studies -->
   <section class="hero">
     <div class="wrap">
-      <span class="ring" style="width:520px;height:520px;right:-140px;top:-120px"></span>
-      <span class="ring" style="width:220px;height:220px;right:120px;top:40px"></span>
       <div class="hero-split">
         <div class="hero-text">
-          <p class="label"><span class="st">01 ingest</span>hello</p>
+          <p class="label">hello</p>
           <h1 class="big">AI Engineer</h1>
           <p class="goal">I’m <em>Krishna Nimmala</em>. My goal is to build <em>agents that do real work</em>, and the <em>evals that prove it</em>, so shipping AI stays boring in the best way.</p>
           <div class="typed" id="typed" aria-live="off"></div>
@@ -369,14 +407,10 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
     </div>
   </section>
 
-  <!-- The stack, on a loop -->
-  <div class="marq" aria-label="Stack"><div class="row" id="marqA"></div><div class="row b" id="marqB"></div></div>
-
   <!-- About -->
   <section id="about">
     <div class="wrap">
-      <span class="ring" style="width:640px;height:640px;left:-360px;top:40px"></span>
-      <div class="head-row"><p class="label rv">About me</p><div class="cameo-wrap"><canvas class="cameo" data-scene="about" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+      <div class="head-row"><p class="label rv">About me</p></div>
       <div class="about-grid">
         <div>
           <p class="lead rv">Hello, I’m Krishna, an <em>AI engineer</em> in Hyderabad. I build <em>multi-agent systems, retrieval and voice agents</em> for production, and I care about measuring them: if a change can’t prove it’s better, it doesn’t ship.</p>
@@ -393,26 +427,26 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
   <!-- Work -->
   <section id="work">
     <div class="wrap">
-      <span class="ring" style="width:420px;height:420px;right:-200px;top:-60px"></span>
       <p class="label rv">Experience</p>
-      <div class="head-row"><h2 class="h2 r rv">Work</h2><div class="cameo-wrap"><canvas class="cameo" data-scene="work" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+      <div class="head-row"><h2 class="h2 r rv">Work</h2></div>
       <div class="tl rv" id="tl"></div>
       <div class="total rv">work experience <b>2 years 3 months</b></div>
     </div>
   </section>
 
+  <!-- Pinned scene: run the subpoena pipeline by scrolling -->
+  <section id="run" style="padding:0"><div class="wrap" id="pinPipe"></div></section>
+
   <!-- Projects -->
   <section id="projects">
     <div class="wrap" id="projlist">
-      <span class="ring" style="width:560px;height:560px;left:30%;top:80px"></span>
-      <div class="head-row"><p class="label rv">Projects</p><div class="cameo-wrap"><canvas class="cameo" data-scene="friends" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+      <div class="head-row"><p class="label rv">Projects</p></div>
     </div>
   </section>
 
   <!-- Case studies -->
   <section id="cases">
     <div class="wrap">
-      <span class="ring" style="width:480px;height:480px;right:-240px;top:120px"></span>
       <p class="label rv">Deep dives</p>
       <div class="head-row"><h2 class="h2 r rv">Case studies</h2><div class="agent judge-wrap" data-agent="judge"><canvas aria-hidden="true"></canvas><div class="bubble"></div><span class="tag"></span></div></div></div>
       <div class="filters rv" id="filters" role="group" aria-label="Filter case studies"></div>
@@ -424,8 +458,7 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 <!-- Contacts -->
 <footer id="contacts">
   <div class="wrap">
-    <span class="ring" style="width:600px;height:600px;right:-220px;bottom:-320px"></span>
-    <div class="head-row"><p class="label">Contacts</p><div class="cameo-wrap"><canvas class="cameo" data-scene="footer" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+    <div class="head-row"><p class="label">Contacts</p></div>
     <div class="foot">
       <p class="fname"><span>Krishna</span><span>&nbsp;</span><span>Nimmala</span></p>
       <div class="fcol">
@@ -442,7 +475,7 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
     <div class="social" style="justify-content:flex-start;margin-bottom:0">
       <a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:krsna1123@gmail.com">Email</a>
     </div>
-    <div class="copy"><span>© 2026 Krishna Nimmala</span><span>designed &amp; built by hand · Fira Code + Open Sans</span></div>
+    <div class="copy"><span>© 2026 Krishna Nimmala</span><span>set in Pixelify Sans, Fira Code &amp; Open Sans</span></div>
   </div>
 </footer>
 
@@ -459,11 +492,12 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
   </div>
 </div>
 
-<aside class="comp" id="comp" aria-label="Guide">
-  <canvas class="cameo comp-cv" id="compCv" data-scene="footer" aria-hidden="true"></canvas>
-  <div class="txt"><div class="st2" id="compSt"></div><div class="say2" id="compSay" aria-live="polite"></div>
-    <div class="ctl"><button type="button" id="compPrev">← Back</button><button type="button" class="pri" id="compNext">Next →</button><button type="button" class="x" id="compX" aria-label="Minimise guide">–</button></div></div>
-</aside>
+<div class="trk" id="comp" aria-label="Guide">
+  <canvas id="walk" aria-hidden="true"></canvas>
+  <div class="bubble" id="compSay" aria-live="polite"></div>
+  <div class="ctl"><span id="compSt"></span><button type="button" id="compPrev" aria-label="Previous stage">←</button><button type="button" class="pri" id="compNext">Next →</button></div>
+</div>
+<div class="intro" id="intro"><canvas id="introCv" aria-hidden="true"></canvas><p id="introSay">hi. I’m K7. everything here is numbers.</p><button type="button" id="introSkip">skip ▸</button></div>
 <canvas class="wipe" id="wipe" aria-hidden="true"></canvas>
 <script>
 {
@@ -759,16 +793,33 @@ ART.persona = (g, K, t) => {
 const live = new Map();
 function attach(canvas, art) { live.set(canvas, { art, vis: false }); io.observe(canvas); }
 const io = new IntersectionObserver(es => es.forEach(e => { const c = live.get(e.target); if (c) c.vis = e.isIntersecting; }), { rootMargin: '80px' });
-function paint(canvas, art, time) {
+// Draws a demo. The first time a demo scrolls into view it starts as a coarse grid of
+// numbers (what a model sees) and sharpens into the picture.
+const small = document.createElement('canvas');
+function paint(canvas, art, time, raw) {
   const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
   const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const g = canvas.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = MONO.bg; g.fillRect(0, 0, w, h);
-  const gw = Math.min(w, h / 0.625), gh = gw * 0.625;
-  g.save(); g.translate((w - gw) / 2, (h - gh) / 2);
-  try { ART[art](g, kit(g, gw, gh, MONO), time); } catch (err) { console.error(err); }
-  g.restore();
+  const draw = (c, W, H) => {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = MONO.bg; c.fillRect(0, 0, W, H);
+    const gw = Math.min(W, H / 0.625), gh = gw * 0.625;
+    c.save(); c.translate((W - gw) / 2, (H - gh) / 2);
+    try { ART[art](c, kit(c, gw, gh, MONO), time); } catch (err) { console.error(err); }
+    c.restore();
+  };
+  const L = live.get(canvas); if (L && L.seen == null) L.seen = time;
+  const k = raw || REDUCED || !L ? 1 : cl((time - L.seen) / 1.1);
+  if (k >= 1) { draw(g, w, h); return; }
+  const cell = Math.max(6, Math.round(lp(w / 16, w / 90, k))), sw = Math.max(1, Math.ceil(w / cell)), sh = Math.max(1, Math.ceil(h / cell));
+  small.width = sw; small.height = sh;
+  const sg = small.getContext('2d'); draw(sg, sw, sh);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, sw, sh, 0, 0, sw * cell, sh * cell); g.imageSmoothingEnabled = true;
+  if (cell < 12) return;
+  const id = sg.getImageData(0, 0, sw, sh); if (!id || !id.data) return;
+  g.font = `500 ${cell * 0.55}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 1 - k;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const v = id.data[(y * sw + x) * 4]; g.fillStyle = v > 120 ? '#121212' : '#bdbdbd'; g.fillText(String(Math.min(9, Math.round(v / 28))), (x + 0.5) * cell, (y + 0.5) * cell); }
+  g.globalAlpha = 1;
 }
 
 /* ---------- build the page ---------- */
@@ -805,6 +856,15 @@ const grid = $('agrid');
 grid.innerHTML = CASES.map(c => `<article class="acard rv" data-area="${c.area}"><div class="pic"><canvas data-art="${c.id}"></canvas></div><div class="txt"><span class="meta">${esc(c.meta)}</span><h3>${esc(c.t)}</h3><p>${emph(c.d.split('. ')[0] + '.')}</p><div class="go"><button class="pill" type="button" data-open="${c.id}">Read more</button><button class="arw sm" type="button" data-open="${c.id}" aria-label="Read more about ${esc(c.t)}">→</button></div></div></article>`).join('');
 $('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$('filters').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); [...grid.children].forEach(c => { c.style.display = b.dataset.area === 'All' || c.dataset.area === b.dataset.area ? '' : 'none'; }); });
 
+// Pinned scenes: the screen holds still and the visitor's scroll is the clock.
+const PINS = {
+  pipeline: { art: 'pipeline', T: 8, label: 'Run it yourself', t: 'Scroll to run the subpoena pipeline', steps: [[0, 'A package of 3,400 pages arrives'], [0.12, 'OCR reads every page'], [0.3, 'Each page lands in one of 28 tiers'], [0.5, 'Fields are extracted'], [0.7, 'Transactions are reconciled'], [0.76, 'Two weeks became twenty minutes ✓']] },
+  eurus: { art: 'eurus', T: 9, label: 'Operate Eurus', t: 'Scroll to send two requests through Eurus', steps: [[0, 'The IT desk asks a question'], [0.1, 'Guardrails, retrieval, model gateway'], [0.3, 'A cited answer goes back'], [0.5, 'A refund request starts a workflow'], [0.7, 'A human approves the risky step'], [0.82, 'Ticket created, audit log updated ✓']] },
+};
+const pinHTML = (id, P) => `<div class="pin" data-pin="${id}"><div class="stick"><div><p class="label">${esc(P.label)}</p><h3>${esc(P.t)}</h3><ol>${P.steps.map(([, s]) => `<li>${esc(s)}</li>`).join('')}</ol><div class="bar"><i></i></div><p class="mut" style="font:400 12px var(--mono);margin:10px 0 0">your scroll is the clock ↓</p></div><div class="screen"><canvas></canvas></div></div></div>`;
+$('pinPipe').innerHTML = pinHTML('pipeline', PINS.pipeline);
+{ const fp = $('projlist').querySelector('.proj'); if (fp) fp.insertAdjacentHTML('afterend', pinHTML('eurus', PINS.eurus)); }
+
 // Detail view.
 const modal = $('modal'); let lastFocus = null, modalArt = null;
 function openCase(id) {
@@ -840,12 +900,19 @@ document.querySelectorAll('.rv').forEach(el => rio.observe(el));
 /* ---------- live layer ---------- */
 let livePeek = () => null;
 const FINE = matchMedia('(pointer: fine)').matches && !REDUCED;
-// Hero letters: split into spans that rise in.
-document.querySelectorAll('.big').forEach(el => {
-  el.innerHTML = `<span class="ln">${[...el.textContent].map((c, i) => `<span class="ch" style="transition-delay:${120 + i * 45}ms">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</span>`;
-  el.classList.remove('rv');
-  requestAnimationFrame(() => setTimeout(() => el.classList.add('up'), 60));
-});
+// Headings resolve out of digits when they come into view.
+function resolve(el) {
+  if (REDUCED || el._done) return; el._done = 1;
+  const txt = el.textContent, n = txt.length, t0 = performance.now(), dur = 500 + n * 45;
+  const run = now => {
+    const k = cl((now - t0) / dur), solid = Math.floor(k * (n + 1));
+    el.textContent = [...txt].map((c, i) => (i < solid || c === ' ' ? c : String(Math.floor(Math.random() * 10)))).join('');
+    if (k < 1) requestAnimationFrame(run); else el.textContent = txt;
+  };
+  requestAnimationFrame(run);
+}
+const zio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { resolve(e.target); zio.unobserve(e.target); } }), { threshold: 0.4 });
+document.querySelectorAll('.big, .h2, .proj h3, .pin h3').forEach(el => zio.observe(el));
 // Footer name: one span per letter, so each can lift.
 document.querySelectorAll('.fname span').forEach(s => { s.innerHTML = [...s.textContent].map(c => `<span class="ch">${c.trim() ? esc(c) : '&nbsp;'}</span>`).join(''); });
 
@@ -869,14 +936,6 @@ document.querySelectorAll('.fname span').forEach(s => { s.innerHTML = [...s.text
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const tick = () => { el.textContent = `Hyderabad ${fmt.format(new Date())} IST`; };
   tick(); setInterval(tick, 1000);
-}
-
-// Marquee rows: the stack, doubled so the loop is seamless.
-{
-  const A = ['Multi-agent systems', 'MCP', 'Hybrid RAG', 'Graph RAG', 'LangGraph', 'LiveKit', 'Evals', 'Guardrails', 'Azure AI Foundry', 'Bedrock'];
-  const B = ['Python', 'TypeScript', 'Databricks', 'MLflow', 'PyTorch', 'FastAPI', 'NestJS', 'PostgreSQL', 'Neo4j', 'Terraform', 'Docker'];
-  const row = xs => [...xs, ...xs].map(x => `<span>${esc(x)}</span>`).join('');
-  $('marqA').innerHTML = row(A); $('marqB').innerHTML = row(B);
 }
 
 // Count-up numbers when they scroll into view.
@@ -915,11 +974,6 @@ if (FINE) {
     b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`; });
     b.addEventListener('pointerleave', () => { b.style.transform = ''; });
   });
-  document.querySelectorAll('.ptile, .acard, .fcard').forEach(t => {
-    t.classList.add('tilt');
-    t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; t.style.transform = `perspective(800px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`; });
-    t.addEventListener('pointerleave', () => { t.style.transform = ''; });
-  });
   // Work rows: a live preview of that chapter follows the pointer.
   const peek = $('peek'), PEEK = { cases: 'pipeline', projects: 'satellite', about: 'lifecycle' };
   let peekArt = null;
@@ -930,6 +984,18 @@ if (FINE) {
   });
   livePeek = () => peekArt;
 }
+
+/* ---------- sound (off until switched on) ---------- */
+let sndOn = false, actx = null;
+function blip(f = 660, d = 0.05) {
+  if (!sndOn || !actx) return;
+  try { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = 0.03; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {}
+}
+$('snd').addEventListener('click', () => {
+  sndOn = !sndOn;
+  try { if (sndOn && !actx) actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { sndOn = false; }
+  $('snd').setAttribute('aria-pressed', String(sndOn)); $('snd').textContent = sndOn ? '♪ on' : '♪ off'; blip(880, 0.08);
+});
 
 /* ---------- K7: the pixel character ---------- */
 // K7 is drawn as a grid of numbers 0–9 (pixel brightness), the way a model sees an image.
@@ -969,7 +1035,7 @@ function k7Target(look = 0, blink = false, wave = 0, mood = 'idle') {
   return g;
 }
 const k7 = { mood: 'idle', until: 0, jumpUntil: 0, pokes: 0, lastActive: performance.now(), say: null };
-function k7Say(text, ms = 3200) { const b = $('k7say'); if (!b) return; b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+function k7Say(text, ms = 3200) { const b = $('k7say'); if (!b) return; blip(520); b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
 function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; }
 {
   const cv = $('k7'), g = cv.getContext('2d');
@@ -1029,6 +1095,46 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
   setInterval(() => { if (k7.mood === 'idle' && performance.now() - k7.lastActive < 20000) k7Say(lines[li++ % lines.length]); }, 7000);
 }
 
+/* ---------- intro: a field of numbers, and K7 assembles out of it ---------- */
+{
+  const el = $('intro'), de = document.documentElement, playing = !!(de.classList && de.classList.contains('intro-on'));
+  const finish = () => {
+    if (el._gone) return; el._gone = 1; el.classList.add('out');
+    try { sessionStorage.setItem('k7-intro', '1'); } catch (e) {}
+    setTimeout(() => { if (de.classList) de.classList.remove('intro-on'); }, 600);
+    document.querySelectorAll('.big').forEach(b => { b._done = 0; resolve(b); });
+  };
+  if (playing) {
+    const cv = $('introCv'), g = cv.getContext('2d'), tgt = k7Target(0, false, 0, 'happy');
+    $('introSkip').addEventListener('click', finish);
+    addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
+    let t0 = null, cells = null;
+    const step = now => {
+      if (el._gone) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000;
+      const W = innerWidth, H = innerHeight; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cells = null; }
+      const cell = Math.max(10, Math.floor(Math.min(W / 30, H / 40))), cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+      if (!cells) cells = Array.from({ length: cols * rows }, () => [Math.floor(Math.random() * 10), Math.random()]);
+      const ox = Math.floor((cols - K7W) / 2), oy = Math.max(1, Math.floor((rows - K7H) / 2) - 2);
+      g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
+      g.font = `500 ${cell * 0.55}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const c = cells[y * cols + x]; if (Math.random() < 0.04) c[0] = Math.floor(Math.random() * 10);
+        const kx = x - ox, ky = y - oy, v = kx >= 0 && kx < K7W && ky >= 0 && ky < K7H ? tgt[ky][kx] : -1;
+        const k = v >= 0 ? ss(0.7 + c[1] * 0.8, 1.3 + c[1] * 0.8, t) : 0;
+        if (k > 0) {
+          const lv = lp(c[0], v, k), col = Math.round(26 + lv * 25.5 * k);
+          g.fillStyle = `rgb(${col},${col},${col})`; g.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+          g.fillStyle = lv > 5 ? '#121212' : '#cfcfcf'; g.fillText(String(Math.round(lv)), (x + 0.5) * cell, (y + 0.5) * cell);
+        } else { g.fillStyle = `rgba(120,120,120,${0.5 * (1 - ss(1.4, 2.4, t) * 0.75)})`; g.fillText(String(c[0]), (x + 0.5) * cell, (y + 0.5) * cell); }
+      }
+      if (t > 2) $('introSay').classList.add('on');
+      if (t > 3.8) { finish(); return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
 /* ---------- K7 cameos beside each section ---------- */
 const MINI = ['.....a......', '.....h......', '..hhhhhhhh..', '.hffffffffh.', '.hfeeffeefh.', '.hfeeffeefh.', '.hffmmmmffh.', '..hhhhhhhh..', '....nnnn....', '.bbbbbbbbbb.', 'bbbbbccbbbbb', 'bbbbbbbbbbbb', 'bbbbbbbbbbbb', '.bb......bb.'];
 const MC = { a: '#f5f5f5', h: '#bdbdbd', f: '#1c1c1c', e: '#f5f5f5', m: '#8a8a8a', n: '#5c5c5c', b: '#8f8f8f', c: '#f5f5f5' };
@@ -1069,28 +1175,6 @@ window.drawCameos = now => {
   cameos.filter(c => !c.classList.contains('comp-cv')).forEach(c => cio2.observe(c));
 }
 
-/* ---------- the page as a pipeline ---------- */
-{
-  const STAGES = [['top', '01', 'ingest'], ['about', '02', 'embed'], ['work', '03', 'train'], ['projects', '04', 'infer'], ['cases', '05', 'evaluate'], ['contacts', '06', 'deploy']];
-  const bar = $('pipebar');
-  bar.insertAdjacentHTML('afterbegin', STAGES.map(([id, n, s]) => `<a href="#${id}" data-id="${id}">${n}<span> · ${s}</span></a>`).join(''));
-  const links = [...bar.querySelectorAll('a')], pkt = $('pkt');
-  window.pipeFx = () => {
-    const tops = STAGES.map(([id]) => ($(id) || document.body).getBoundingClientRect().top + scrollY - 140);
-    const y = scrollY; let i = 0; tops.forEach((tp, k) => { if (y >= tp - 2) i = k; });
-    const next = tops[i + 1] ?? document.documentElement.scrollHeight - innerHeight, f = cl((y - tops[i]) / Math.max(1, next - tops[i]));
-    links.forEach((a, k) => a.classList.toggle('done', k <= i));
-    const a0 = links[i].offsetLeft, a1 = links[Math.min(links.length - 1, i + 1)].offsetLeft;
-    pkt.style.left = `${lp(a0, a1, i === links.length - 1 ? 0 : f)}px`;
-  };
-  addEventListener('scroll', () => requestAnimationFrame(window.pipeFx), { passive: true });
-  addEventListener('resize', () => window.pipeFx());
-  setTimeout(window.pipeFx, 50);
-  // stage chips in the section labels
-  const CHIP = { about: '02 embed', work: '03 train', projects: '04 infer', cases: '05 evaluate', contacts: '06 deploy' };
-  Object.entries(CHIP).forEach(([id, c]) => { const l = $(id) && $(id).querySelector('.label'); if (l) l.insertAdjacentHTML('afterbegin', `<span class="st">${c}</span>`); });
-}
-
 /* ---------- K7's friends: one agent per project, and Judge for the case studies ---------- */
 // Each agent is a small pixel sprite with its own personality. Hover: it looks at you.
 // Click: it does its thing (Pam talks, Eurus spins up personas, Sat scans, Judge bangs the gavel) and says a line.
@@ -1114,7 +1198,7 @@ agentEls.forEach(el => {
   el._st = st;
   const talk = (text) => { b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 3400); };
   el._talk = talk;
-  const go = () => { st.act = performance.now(); talk(A.lines[st.line++ % A.lines.length]); el.querySelector('.hint').textContent = ''; };
+  const go = () => { blip(740); st.act = performance.now(); talk(A.lines[st.line++ % A.lines.length]); el.querySelector('.hint').textContent = ''; };
   cv.addEventListener('click', go);
   cv.tabIndex = 0; cv.setAttribute('role', 'button'); cv.setAttribute('aria-label', `${A.name}, ${A.role}: say something`);
   cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -1156,78 +1240,121 @@ window.drawAgents = now => {
   const first = agentEls.find(a => a.closest('#projects')); if (first) pio.observe(first);
 }
 
-/* ---------- the flow ---------- */
-// "Tour with K7": a guide in the corner walks through the six pipeline stages.
+/* ---------- the flow: K7 walks the page with you ---------- */
 const STAGE_IDS = ['top', 'about', 'work', 'projects', 'cases', 'contacts'];
-const STAGE_NAMES = ['01 ingest', '02 embed', '03 train', '04 infer', '05 evaluate', '06 deploy'];
-const SCENE = ['footer', 'about', 'work', 'friends', 'cases', 'footer'];
+const STAGE_NAMES = ['ingest', 'embed', 'train', 'infer', 'evaluate', 'deploy'];
+const SCENE = [null, 'about', 'work', 'friends', 'cases', 'footer'];
 const LINES = [
-  'Hi! I’m K7. This page is a pipeline, and I’ll walk you through it.',
+  'Hi! I’m K7. This page is a pipeline. Walk with me.',
   'Embed: who Krishna is, as features. 98.38% accuracy, 139 workflows, all behind evals.',
-  'Train: where the experience comes from. Hover a row and watch it run.',
+  'Train: where the experience comes from. Keep scrolling and you’ll run the pipeline yourself.',
   'Infer: meet my friends Eurus, Pam and Sat. Click them, they love attention.',
   'Evaluate: Judge checks every claim on this page. Go on, click Judge.',
   'Deploy: write Krishna a message and I’ll ship it.',
 ];
-const comp = $('comp'), compSay = $('compSay'), compSt = $('compSt'), compCv = $('compCv');
-let tourOn = false, curStage = -1, compClosed = false;
+const comp = $('comp'), compSay = $('compSay'), compSt = $('compSt'), walkCv = $('walk');
+let tourOn = false, curStage = -1;
+const wk = { x: 40, lastMove: 0, lastY: scrollY, jump: 0 };
+function sayStage(text, ms = 5200) { compSay.textContent = text; compSay.classList.add('on'); clearTimeout(compSay._t); compSay._t = setTimeout(() => compSay.classList.remove('on'), ms); }
 function narrate(i) {
   if (i === curStage) return; curStage = i;
-  compSt.textContent = `${STAGE_NAMES[i]} · ${i + 1}/6`;
-  compSay.textContent = LINES[i];
-  compCv.dataset.scene = SCENE[i];
-  $('compNext').textContent = i === 5 ? 'Back to top' : 'Next →';
+  compSt.textContent = `${String(i + 1).padStart(2, '0')} ${STAGE_NAMES[i]}`;
+  $('compNext').textContent = i === 5 ? 'Top ↑' : 'Next →';
   $('compPrev').disabled = i === 0;
+  wk.jump = performance.now(); sayStage(LINES[i]); blip(600 + i * 60);
 }
-const stageNow = () => { let i = 0; STAGE_IDS.forEach((id, k) => { const el = $(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) i = k; }); return i; };
-const updateComp = () => { narrate(stageNow()); comp.classList.toggle('on', !compClosed && (tourOn || scrollY > innerHeight * 0.6)); };
+// Where you are in the page: stage index plus how far through it (e.g. 2.4).
+function stagePos() {
+  const tops = STAGE_IDS.map(id => { const el = $(id); return (el ? el.getBoundingClientRect().top : 0) + scrollY - innerHeight * 0.45; });
+  let i = 0; tops.forEach((tp, k) => { if (scrollY >= tp) i = k; });
+  return i < 5 ? i + cl((scrollY - tops[i]) / Math.max(1, tops[i + 1] - tops[i])) : 5;
+}
+const stageNow = () => Math.floor(stagePos() + 0.0001);
+const updateComp = () => { narrate(stageNow()); comp.classList.toggle('on', tourOn || scrollY > innerHeight * 0.3); if (Math.abs(scrollY - wk.lastY) > 2) { wk.lastMove = performance.now(); wk.lastY = scrollY; } };
 addEventListener('scroll', () => requestAnimationFrame(updateComp), { passive: true });
 
-// Pixel wipe between stages, and pixel confetti.
+window.drawWalker = now => {
+  const W = innerWidth, H = 72, U = 3; if (walkCv.width !== W || walkCv.height !== H) { walkCv.width = W; walkCv.height = H; }
+  const g = walkCv.getContext('2d'); g._u = U; g.clearRect(0, 0, W, H);
+  const pad = 28, span = Math.max(120, W - pad - (W < 700 ? 150 : 270)), sp = stagePos(), t = now / 1000;
+  g.font = '400 10px "Fira Code", monospace'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (let i = 0; i < 6; i++) { const fx = pad + (i / 5) * span, done = i <= sp; g.fillStyle = done ? '#f5f5f5' : '#3d3d3d'; g.fillRect(Math.round(fx), H - 12, 3, 12); g.fillRect(Math.round(fx) + 3, H - 12, 9, 6); if (W >= 700) { g.fillStyle = done ? '#a6a6a6' : '#5c5c5c'; g.fillText(STAGE_NAMES[i], fx + 6, H - 18); } }
+  const target = pad + (sp / 5) * span; wk.x = REDUCED ? target : lp(wk.x, target, 0.2);
+  const moving = !REDUCED && now - wk.lastMove < 160, step = moving && Math.floor(t * 9) % 2, jump = now - wk.jump < 240 ? 2 : 0;
+  const kx = Math.round(wk.x / U) - 6, bob = moving ? step : 0;
+  g.save(); g.translate((kx - 1) * U, -jump * U);
+  // dark outline so K7 stays readable over any content
+  g.fillStyle = 'rgba(18,18,18,.85)'; g.fillRect(0, (8 + bob) * U, 14 * U, 16 * U);
+  MINI.forEach((row, j) => { let r = row; if (j === 13 && step) r = '..bb....bb..'; [...r].forEach((ch, i) => { if (ch === '.') return; let col = MC[ch]; if (ch === 'e' && !REDUCED && (t % 3.6) > 3.45) col = '#1c1c1c'; if (ch === 'a') col = Math.floor(t * 2) % 2 ? '#f5f5f5' : '#5c5c5c'; box(g, 1 + i, 9 + j + bob, 1, 1, col); }); });
+  const scene = SCENE[Math.floor(sp + 0.0001)]; if (scene && PROPS[scene] && !moving) PROPS[scene](g, REDUCED ? 1 : t);
+  g.restore();
+  compSay.style.left = `${Math.max(12, Math.min(W - 312, wk.x - 20))}px`;
+};
+
+const pinEls = [...document.querySelectorAll('.pin')];
+window.drawPins = () => pinEls.forEach(el => {
+  const P = PINS[el.dataset.pin]; if (!P) return;
+  const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  const p = cl((80 - r.top) / Math.max(1, r.height - innerHeight + 80));
+  paint(el.querySelector('canvas'), P.art, p * P.T * 0.999, true);
+  let on = 0; P.steps.forEach(([a], i) => { if (p >= a) on = i; });
+  el.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === on));
+  const bar = el.querySelector('.bar i'); if (bar) bar.style.width = `${p * 100}%`;
+});
+
+// Stage changes dissolve into digits; the ending launches K7 on a trail of numbers.
 const wipe = $('wipe'), wg2 = wipe.getContext('2d');
 let fx = null;
 function pixelWipe(mid) {
   if (REDUCED) { mid(); return; }
   const S = 36, cols = Math.ceil(innerWidth / S), rows = Math.ceil(innerHeight / S);
   wipe.width = cols * S; wipe.height = rows * S;
-  const order = Array.from({ length: cols * rows }, (_, k) => [k, Math.random() * 0.6 + (k % cols) / cols * 0.4]);
-  const t0 = performance.now(); let switched = false;
+  const order = Array.from({ length: cols * rows }, (_, k) => [k, Math.random() * 0.6 + (k % cols) / cols * 0.4, Math.floor(Math.random() * 10)]);
+  const t0 = performance.now(); let switched = false; blip(300, 0.12);
   fx = now => {
     const t = (now - t0) / 1000; wg2.clearRect(0, 0, wipe.width, wipe.height);
     const k1 = t / 0.32, k2 = (t - 0.42) / 0.32;
     if (!switched && t > 0.34) { switched = true; mid(); }
-    wg2.fillStyle = '#f5f5f5';
-    order.forEach(([k, d]) => { if (k1 >= d && !(k2 >= d)) wg2.fillRect((k % cols) * S, Math.floor(k / cols) * S, S - 1, S - 1); });
+    wg2.font = '500 18px "Fira Code", monospace'; wg2.textAlign = 'center'; wg2.textBaseline = 'middle';
+    order.forEach(([k, d, n]) => { if (k1 >= d && !(k2 >= d)) { const x = (k % cols) * S, y = Math.floor(k / cols) * S; wg2.fillStyle = '#f5f5f5'; wg2.fillRect(x, y, S - 1, S - 1); wg2.fillStyle = '#121212'; wg2.fillText(String(n), x + S / 2, y + S / 2); } });
     if (t > 0.8) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; }
   };
 }
-function confetti(x, y) {
+function launch(x, y) {
   if (REDUCED) return;
   wipe.width = innerWidth; wipe.height = innerHeight;
-  const P = Array.from({ length: 70 }, () => ({ x, y, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 10 - 3, s: 4 + Math.round(Math.random() * 5), c: ['#f5f5f5', '#a6a6a6', '#5c5c5c'][Math.floor(Math.random() * 3)] }));
-  const t0 = performance.now();
-  fx = now => { const t = (now - t0) / 1000; wg2.clearRect(0, 0, wipe.width, wipe.height); P.forEach(p => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; wg2.fillStyle = p.c; wg2.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }); if (t > 1.8) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; } };
+  const P = Array.from({ length: 90 }, () => ({ x, y, vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 11 - 3, d: Math.floor(Math.random() * 10), s: 12 + Math.random() * 10 }));
+  const t0 = performance.now(), U = 5;
+  fx = now => {
+    const t = (now - t0) / 1000; wg2.clearRect(0, 0, wipe.width, wipe.height); wg2.textAlign = 'center'; wg2.textBaseline = 'middle';
+    P.forEach(p => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; wg2.fillStyle = '#f5f5f5'; wg2.font = `600 ${Math.round(p.s)}px "Fira Code", monospace`; wg2.fillText(String(p.d), p.x, p.y); });
+    const rx = x - 6 * U, ry = y - 14 * U - t * t * innerHeight * 0.8;
+    MINI.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; wg2.fillStyle = MC[ch]; wg2.fillRect(rx + i * U, ry + j * U, U, U); }));
+    wg2.font = '600 14px "Fira Code", monospace'; wg2.fillStyle = '#a6a6a6';
+    for (let k = 0; k < 8; k++) wg2.fillText(String(Math.floor(Math.random() * 10)), rx + 6 * U + (Math.random() - 0.5) * 26, ry + 15 * U + Math.random() * 60);
+    if (t > 2.2) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; }
+  };
 }
 window.drawFx = now => { if (fx) fx(now); };
 
-const goStage = i => { i = Math.max(0, Math.min(5, i)); pixelWipe(() => { const el = $(STAGE_IDS[i]); scrollTo({ top: i === 0 ? 0 : el.getBoundingClientRect().top + scrollY - 110, behavior: 'auto' }); narrate(i); }); };
-$('startTour').addEventListener('click', () => { tourOn = true; compClosed = false; comp.classList.remove('min'); k7Mood('happy', 1200); k7Say('follow me!'); goStage(1); setTimeout(updateComp, 900); });
+const goStage = i => { i = Math.max(0, Math.min(5, i)); pixelWipe(() => { const el = $(STAGE_IDS[i]); scrollTo({ top: i === 0 ? 0 : el.getBoundingClientRect().top + scrollY - 110, behavior: 'auto' }); updateComp(); }); };
+$('startTour').addEventListener('click', () => { tourOn = true; k7Mood('happy', 1200); k7Say('follow me!'); goStage(1); setTimeout(updateComp, 900); });
 $('compNext').addEventListener('click', () => { const i = stageNow(); if (i >= 5) { tourOn = false; goStage(0); } else goStage(i + 1); });
 $('compPrev').addEventListener('click', () => goStage(stageNow() - 1));
-$('compX').addEventListener('click', () => { comp.classList.toggle('min'); const m = comp.classList.contains('min'); $('compX').textContent = m ? '▢' : '–'; $('compX').setAttribute('aria-label', m ? 'Expand guide' : 'Minimise guide'); });
-narrate(0); updateComp();
+narrate(0); compSay.classList.remove('on'); updateComp();
 
-// Deploy: compose an email from the form, then celebrate.
+// Deploy: compose an email from the form, then launch.
 $('deployForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('cname').value.trim(), role = $('crole').value.trim(), msg = $('cmsg').value.trim();
-  if (!msg) { $('deployDone').textContent = '› build failed: message is empty'; $('cmsg').focus(); return; }
+  if (!msg) { $('deployDone').textContent = '› build failed: message is empty'; $('cmsg').focus(); blip(180, 0.15); return; }
   const subject = `Hello from your portfolio${name ? ' · ' + name : ''}`;
   const body = `${msg}\n\n— ${name || 'a visitor'}${role ? ` (${role})` : ''}`;
   $('deployDone').textContent = '› deployed ✓ your email app should open with the message. If not, write to krsna1123@gmail.com';
-  const r = $('deployBtn').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
-  compSay.textContent = 'Shipped ✓ Thanks for coming through the whole pipeline.';
-  location.href = `mailto:krsna1123@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const r = $('deployBtn').getBoundingClientRect(); launch(r.left + r.width / 2, r.top);
+  [520, 660, 880].forEach((f, i) => setTimeout(() => blip(f, 0.09), i * 110));
+  sayStage('Shipped ✓ Thanks for walking the whole pipeline with me.', 7000);
+  setTimeout(() => { location.href = `mailto:krsna1123@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }, 900);
   e.target.reset();
 });
 
@@ -1238,7 +1365,7 @@ function loop(now) {
   live.forEach((c, canvas) => { if (c.vis) paint(canvas, c.art, time + (canvas.dataset.zoom ? 2.5 : 0)); });
   if (modalArt) paint($('mcanvas'), modalArt, time);
   const pa = livePeek(); if (pa) paint($('peekc'), pa, time);
-  window.drawK7(now); window.drawCameos(now); window.drawAgents(now); window.drawFx(now);
+  window.drawK7(now); window.drawAgents(now); window.drawWalker(now); window.drawPins(); window.drawFx(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
