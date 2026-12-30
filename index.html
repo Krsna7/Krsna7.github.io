@@ -267,6 +267,42 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .cameo-wrap { position: relative; }
 .cameo-wrap .bubble { left: 54%; bottom: 82%; max-width: 190px; font-size: 12px; }
 @media (max-width: 560px) { .cameo { width: 120px; } }
+
+/* ---------- the flow: K7 asks who you are, then guides you through the pipeline ---------- */
+.ask { margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; background: var(--bg2); max-width: 560px; }
+.ask p { margin: 0 0 12px; font: 400 14px var(--mono); color: var(--fg); }
+.ask p .k { color: var(--mut); }
+.ask .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask .opts button { font: italic 400 14px var(--sans); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
+.ask .opts button:hover { border-color: var(--fg); }
+.ask .opts button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ask .start { display: none; margin-top: 14px; align-items: center; gap: 8px; }
+.ask.picked .start { display: inline-flex; }
+/* companion: K7 rides along in the corner and narrates each stage */
+.comp { position: fixed; right: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 24px); z-index: 45; width: min(340px, calc(100vw - 24px)); border: 1px solid var(--line); border-radius: 18px; background: rgba(18,18,18,.94); backdrop-filter: blur(8px); padding: 12px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; transform: translateY(140%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.comp.on { transform: none; }
+.comp canvas { width: 92px; height: 69px; image-rendering: pixelated; display: block; }
+.comp .st2 { font: 500 11px var(--mono); color: var(--mut); }
+.comp .say2 { font: 400 13.5px/1.45 var(--mono); color: var(--fg); margin: 4px 0 10px; min-height: 2.9em; }
+.comp .ctl { display: flex; gap: 6px; align-items: center; }
+.comp .ctl button { font: 400 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+.comp .ctl button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.comp .ctl .x { margin-left: auto; border: 0; color: var(--mut); padding: 6px 4px; }
+.comp.min { grid-template-columns: 92px; width: auto; }
+.comp.min .txt { display: none; }
+@media (max-width: 560px) { .comp { grid-template-columns: 64px minmax(0, 1fr); } .comp canvas { width: 64px; height: 48px; } .comp.min { grid-template-columns: 64px; } }
+/* pixel wipe between stages, and pixel confetti */
+.wipe { position: fixed; inset: 0; z-index: 90; pointer-events: none; width: 100%; height: 100%; }
+/* deploy: send a message */
+.deploy { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; grid-column: 1 / -1; display: grid; gap: 10px; }
+.deploy label { font: 400 12px var(--mono); color: var(--mut); display: grid; gap: 6px; }
+.deploy input, .deploy textarea { font: 400 16px var(--sans); color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; }
+.deploy textarea { min-height: 96px; resize: vertical; }
+.deploy input:focus, .deploy textarea:focus { outline: none; border-color: var(--fg); }
+.deploy .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.deploy .done { font: 400 13px var(--mono); color: var(--fg); min-height: 1.4em; }
+@media (max-width: 560px) { .deploy .row2 { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 861px) { .fcol .deploy { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -296,6 +332,17 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
           <h1 class="big">AI Engineer</h1>
           <p class="goal">I’m <em>Krishna Nimmala</em>. My goal is to build <em>agents that do real work</em>, and the <em>evals that prove it</em>, so shipping AI stays boring in the best way.</p>
           <div class="typed" id="typed" aria-live="off"></div>
+          <div class="ask" id="ask">
+            <p><span class="k">K7 ›</span> hi! what brings you here?</p>
+            <div class="opts" role="group" aria-label="What brings you here?">
+              <button type="button" data-p="hiring" aria-pressed="false">I’m hiring</button>
+              <button type="button" data-p="engineer" aria-pressed="false">I’m an engineer</button>
+              <button type="button" data-p="building" aria-pressed="false">I’m building something</button>
+              <button type="button" data-p="curious" aria-pressed="false">Just looking around</button>
+            </div>
+            <div class="start"><span class="mut" id="askReply" style="font:400 13px var(--mono)"></span></div>
+            <div class="start"><button class="pill" type="button" id="startTour">Start the tour</button><button class="arw sm" type="button" aria-label="Start the tour" onclick="document.getElementById('startTour').click()">→</button></div>
+          </div>
           <div class="go"><a class="pill" href="#projects">Projects</a><a class="arw" href="#projects" aria-label="Go to projects">→</a></div>
           <div class="social">
             <a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a>
@@ -382,6 +429,11 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
         <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#projects">Projects</a></li><li><a href="#cases">Case studies</a></li></ul>
         <ul><li><a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume</a></li></ul>
         <div class="box">AI Engineer · Hyderabad, India<br>email · <a href="mailto:krsna1123@gmail.com">krsna1123@gmail.com</a><br>open to talking about agents, evals and RAG</div>
+        <form class="deploy" id="deployForm" novalidate>
+          <div class="row2"><label>your name<input id="cname" name="name" type="text" autocomplete="name" placeholder="Ada"></label><label>you are<input id="crole" name="role" type="text" placeholder="hiring / building / curious"></label></div>
+          <label>message<textarea id="cmsg" name="message" placeholder="What are you building? What should we talk about?"></textarea></label>
+          <div class="go"><button class="pill" type="submit" id="deployBtn">Deploy message</button><span class="done" id="deployDone" aria-live="polite"></span></div>
+        </form>
       </div>
     </div>
     <div class="social" style="justify-content:flex-start;margin-bottom:0">
@@ -404,6 +456,12 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
   </div>
 </div>
 
+<aside class="comp" id="comp" aria-label="Guide">
+  <canvas class="cameo comp-cv" id="compCv" data-scene="footer" aria-hidden="true"></canvas>
+  <div class="txt"><div class="st2" id="compSt"></div><div class="say2" id="compSay" aria-live="polite"></div>
+    <div class="ctl"><button type="button" id="compPrev">← Back</button><button type="button" class="pri" id="compNext">Next →</button><button type="button" class="x" id="compX" aria-label="Minimise guide">–</button></div></div>
+</aside>
+<canvas class="wipe" id="wipe" aria-hidden="true"></canvas>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -987,7 +1045,7 @@ window.drawCameos = now => {
 {
   const SAY = { about: 'he writes the code. I just help.', work: 'carrying 3,400 pages. easy.', projects: 'hello? this is Pam, a voice agent.', cases: 'checking every field…', footer: 'shipped ✓ say hi!' };
   const cio2 = new IntersectionObserver(es => es.forEach(e => { const b = e.target.parentElement.querySelector('.bubble'); if (!b) return; if (e.isIntersecting) { b.textContent = SAY[e.target.dataset.scene] || ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 3800); } }), { threshold: 0.8 });
-  cameos.forEach(c => cio2.observe(c));
+  cameos.filter(c => !c.classList.contains('comp-cv')).forEach(c => cio2.observe(c));
 }
 
 /* ---------- the page as a pipeline ---------- */
@@ -1012,6 +1070,97 @@ window.drawCameos = now => {
   Object.entries(CHIP).forEach(([id, c]) => { const l = $(id) && $(id).querySelector('.label'); if (l) l.insertAdjacentHTML('afterbegin', `<span class="st">${c}</span>`); });
 }
 
+/* ---------- the flow ---------- */
+// K7 asks who you are; the answer tailors what K7 says at every stage of the page.
+const STAGE_IDS = ['top', 'about', 'work', 'projects', 'cases', 'contacts'];
+const STAGE_NAMES = ['01 ingest', '02 embed', '03 train', '04 infer', '05 evaluate', '06 deploy'];
+const SCENE = ['footer', 'about', 'work', 'projects', 'cases', 'footer'];
+const LINES = {
+  hiring: ['Short version: 2+ years shipping agents in production. The numbers are coming up.', 'He measures everything: 98.38% accuracy, 139 workflows, all behind evals.', 'Now: AI Engineer (GTM) at Innover Digital. Hover a row to see it running.', 'Eurus is the platform he is building now. Pam is on GitHub.', 'Each card is a real result. "Read more" has the details.', 'Last stage. Resume is one click, or deploy a message below.'],
+  engineer: ['Every card on this page draws the real system, live. Try hovering things.', 'Stack: multi-agent, MCP, hybrid + graph RAG, Databricks, Terraform.', 'Hover a row: the subpoena pipeline and the satellite work, running.', 'Pam’s code is on GitHub. The arrow takes you there.', 'Filter by area. The DAG engine and MCP cards are my favourites.', 'Want to compare notes on agents? Deploy a message.'],
+  building: ['Building with agents? You are in the right place.', 'He builds end to end: models, platforms and the evals around them.', 'Production systems, not prototypes. Two weeks of work became twenty minutes.', 'Eurus: assistants plus governed workflows, from cloud to air-gapped.', 'The subpoena case study is a good picture of what he ships.', 'Tell him what you are building. I’ll deploy the message.'],
+  curious: ['Welcome! This page is a pipeline. I’ll walk you through it.', 'Embed: who he is, turned into features.', 'Train: where the experience comes from.', 'Infer: things he built, running live.', 'Evaluate: every claim here comes with a number.', 'Deploy: send a message and watch it ship.'],
+};
+let persona = null; try { persona = localStorage.getItem('k7-persona'); } catch (e) {}
+const comp = $('comp'), compSay = $('compSay'), compSt = $('compSt'), compCv = $('compCv');
+let tourOn = false, curStage = -1, compClosed = false;
+const ask = $('ask');
+const pick = p => {
+  persona = p; try { localStorage.setItem('k7-persona', p); } catch (e) {}
+  ask.classList.add('picked');
+  [...ask.querySelectorAll('.opts button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+  $('askReply').textContent = { hiring: 'Great, I’ll keep it to the results.', engineer: 'Nice. I’ll point at the interesting internals.', building: 'Let’s look at what could help you.', curious: 'Perfect. Let’s take the scenic route.' }[p];
+};
+ask.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pick(b.dataset.p); });
+if (persona && LINES[persona]) pick(persona);
+
+// The companion narrates the stage you are in.
+function narrate(i) {
+  if (i === curStage) return; curStage = i;
+  compSt.textContent = `${STAGE_NAMES[i]} · ${i + 1}/6`;
+  compSay.textContent = (LINES[persona] || LINES.curious)[i];
+  compCv.dataset.scene = SCENE[i];
+  $('compNext').textContent = i === 5 ? 'Back to top' : 'Next →';
+  $('compPrev').disabled = i === 0;
+}
+const stageNow = () => { let i = 0; STAGE_IDS.forEach((id, k) => { const el = $(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) i = k; }); return i; };
+const updateComp = () => {
+  const i = stageNow(); narrate(i);
+  const show = !compClosed && (tourOn || scrollY > innerHeight * 0.6);
+  comp.classList.toggle('on', show);
+};
+addEventListener('scroll', () => requestAnimationFrame(updateComp), { passive: true });
+
+// Pixel wipe: squares cover the screen, the page jumps to the next stage, squares clear.
+const wipe = $('wipe'), wg2 = wipe.getContext('2d');
+let fx = null;
+function pixelWipe(mid) {
+  if (REDUCED) { mid(); return; }
+  const S = 36, cols = Math.ceil(innerWidth / S), rows = Math.ceil(innerHeight / S);
+  wipe.width = cols * S; wipe.height = rows * S;
+  const order = Array.from({ length: cols * rows }, (_, k) => [k, Math.random() * 0.6 + (k % cols) / cols * 0.4]);
+  const t0 = performance.now(); let switched = false;
+  fx = now => {
+    const t = (now - t0) / 1000; wg2.clearRect(0, 0, wipe.width, wipe.height);
+    const k1 = t / 0.32, k2 = (t - 0.42) / 0.32;
+    if (!switched && t > 0.34) { switched = true; mid(); }
+    wg2.fillStyle = '#f5f5f5';
+    order.forEach(([k, d]) => { const on = k1 >= d && !(k2 >= d); if (on) wg2.fillRect((k % cols) * S, Math.floor(k / cols) * S, S - 1, S - 1); });
+    if (t > 0.8) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; }
+  };
+}
+// Pixel confetti from a point.
+function confetti(x, y) {
+  if (REDUCED) return;
+  wipe.width = innerWidth; wipe.height = innerHeight;
+  const P = Array.from({ length: 70 }, () => ({ x, y, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 10 - 3, s: 4 + Math.round(Math.random() * 5), c: ['#f5f5f5', '#a6a6a6', '#5c5c5c'][Math.floor(Math.random() * 3)] }));
+  const t0 = performance.now();
+  fx = now => { const t = (now - t0) / 1000; wg2.clearRect(0, 0, wipe.width, wipe.height); P.forEach(p => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; wg2.fillStyle = p.c; wg2.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }); if (t > 1.8) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; } };
+}
+window.drawFx = now => { if (fx) fx(now); };
+
+// Guided tour: Next / Back jump stage by stage with the pixel wipe.
+const goStage = i => { i = Math.max(0, Math.min(5, i)); pixelWipe(() => { const el = $(STAGE_IDS[i]); scrollTo({ top: i === 0 ? 0 : el.getBoundingClientRect().top + scrollY - 110, behavior: 'auto' }); narrate(i); }); };
+$('startTour').addEventListener('click', () => { tourOn = true; compClosed = false; comp.classList.remove('min'); goStage(1); setTimeout(updateComp, 900); });
+$('compNext').addEventListener('click', () => { const i = stageNow(); if (i >= 5) { tourOn = false; goStage(0); } else goStage(i + 1); });
+$('compPrev').addEventListener('click', () => goStage(stageNow() - 1));
+$('compX').addEventListener('click', () => { comp.classList.toggle('min'); $('compX').textContent = comp.classList.contains('min') ? '▢' : '–'; $('compX').setAttribute('aria-label', comp.classList.contains('min') ? 'Expand guide' : 'Minimise guide'); });
+narrate(0); updateComp();
+
+// Deploy: compose an email from the form, then celebrate.
+$('deployForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('cname').value.trim(), msg = $('cmsg').value.trim();
+  if (!msg) { $('deployDone').textContent = '› build failed: message is empty'; $('cmsg').focus(); return; }
+  const subject = `Hello from your portfolio${name ? ' · ' + name : ''}`;
+  const body = `${msg}\n\n— ${name || 'a visitor'}${persona ? ` (${persona})` : ''}`;
+  $('deployDone').textContent = '› deployed ✓ your email app should open with the message. If not, write to krsna1123@gmail.com';
+  const r = $('deployBtn').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
+  compSay.textContent = 'Shipped ✓ Thanks for coming through the whole pipeline.';
+  location.href = `mailto:krsna1123@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  e.target.reset();
+});
+
 // One loop draws whatever is visible.
 const t0 = performance.now();
 function loop(now) {
@@ -1019,11 +1168,12 @@ function loop(now) {
   live.forEach((c, canvas) => { if (c.vis) paint(canvas, c.art, time + (canvas.dataset.zoom ? 2.5 : 0)); });
   if (modalArt) paint($('mcanvas'), modalArt, time);
   const pa = livePeek(); if (pa) paint($('peekc'), pa, time);
-  window.drawK7(now); window.drawCameos(now);
+  window.drawK7(now); window.drawCameos(now); window.drawFx(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 }
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
