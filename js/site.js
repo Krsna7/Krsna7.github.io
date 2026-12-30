@@ -866,7 +866,8 @@ $('deployForm').addEventListener('submit', e => {
 });
 
 /* ---------- K7 travels with you and changes shape ----------
-   One set of number-squares follows the scroll. In the hero it is K7; on the way down it
+   One set of free number-squares lives in the page background. Scrolling scatters them;
+   when you stop, they gather into the shape for the section you are in. In the hero it is K7; on the way down it
    breaks into coarse pixels and reassembles as a new shape for each stage:
    robot → person (about) → document (work) → speech bubble (projects) → check mark (case studies) → rocket (contact). */
 {
@@ -889,49 +890,58 @@ $('deployForm').addEventListener('submit', e => {
     fromFn((x, y) => { if (ell(x, y, 12.5, 2, 1, 1.5)) return 9; if (ell(x, y, 12.5, 11, 4.6, 9.5) && y <= 19) return ell(x, y, 12.5, 9, 1.9, 1.9) ? 1 : 7; if (y >= 14 && y <= 20 && ((x >= 5 && x <= 8 && x >= 22 - y) || (x >= 17 && x <= 20 && x <= y + 3))) return 5; if (y >= 20 && y <= 27 && Math.abs(x - 12.5) <= (28 - y) * 0.42) return y < 23 ? 9 : 6; return -1; }),
   ];
   const N = Math.max(...SHAPES.map(s => s.length));
-  // Cells are ordered column by column in every shape and particles are spread evenly over them,
-  // so each square only has a short, mostly vertical trip between shapes and none has to hide.
   SHAPES.forEach(s => s.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
   const MAPS = SHAPES.map(s => Array.from({ length: N }, (_, i) => s[Math.floor((i * s.length) / N)]));
   const cv = $('travel'), g = cv.getContext('2d'), heroCv = $('k7');
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  let mv = 0, dockX = null, last = 0;
+  // Every square is its own particle with its own speed, patience and home in the open space.
+  const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, k: 28 + Math.random() * 50, d: Math.random() * 0.5, gp: 0, v: 2 + Math.random() * 3 }));
+  let active = false, lastScroll = -1e9, lastY = scrollY, last = 0, gather = 0;
+  // Scrolling kicks every square: the figure breaks apart and the squares scatter into the background.
+  addEventListener('scroll', () => {
+    const dy = scrollY - lastY; lastY = scrollY; lastScroll = performance.now();
+    if (REDUCED || !active) return;
+    const kick = Math.min(90, Math.abs(dy));
+    for (const p of P) { p.vy = cl(p.vy - dy * (1.5 + p.d * 5), -1400, 1400); p.vx = cl(p.vx + (Math.random() - 0.5) * kick * 9, -1400, 1400); }
+  }, { passive: true });
   window.drawTravel = now => {
     const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-    const h = cl(scrollY / (H * 0.7)), show = ss(0.02, 0.22, h);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), t = now / 1000; last = now;
+    const show = ss(0.02, 0.2, cl(scrollY / (H * 0.7)));
     heroCv.style.opacity = String(1 - show);
-    const sp = stagePos(), target = Math.min(5, Math.floor(sp + 0.0001));
-    // The shape changes at each stage boundary and takes the same ~0.9 s however fast you scroll.
-    if (REDUCED) mv = target; else if (mv < target) mv = Math.min(target, mv + dt / 0.9); else if (mv > target) mv = Math.max(target, mv - dt / 0.9);
-    if (show <= 0) { mv = 0; dockX = null; return; }
-    const i = Math.min(4, Math.floor(mv)), m = mv - i, A = MAPS[i], B = MAPS[i + 1];
-    const cell = W < 700 ? 3 : 4, pad = 28, span = Math.max(120, W - pad - (W < 700 ? 150 : 270));
-    const wantX = Math.max(10, pad + (sp / 5) * span - (TW * cell) / 2);
-    dockX = dockX === null || REDUCED ? wantX : dockX + (wantX - dockX) * (1 - Math.exp(-dt * 7));   // glide, same at any frame rate
-    const bob = REDUCED ? 0 : Math.sin(now / 900) * 2, dx = Math.round(dockX), dy = Math.round(H - 86 - TH * cell + bob);
+    if (show <= 0) { active = false; return; }
     const hr = heroCv.getBoundingClientRect(), hcs = hr.width / TW, hch = hr.height / TH, hs = Math.min(hcs, hch) * 0.86;
-    const k = ease(h);
-    // a quiet plate behind the figure so it stays readable over the page
-    g.globalAlpha = show * k * 0.9; g.fillStyle = '#121212'; g.strokeStyle = '#3d3d3d'; g.lineWidth = 1;
-    g.beginPath(); g.roundRect(dx - 10.5, dy - 10.5, TW * cell + 20, TH * cell + 20, 14); g.fill(); g.stroke();
-    const settled = m === 0 && k >= 1;
+    if (!active) {   // first scroll: the squares start exactly where K7 stands, then fly off
+      active = true; gather = 1;
+      P.forEach((p, i) => { const c = MAPS[0][i]; p.x = hr.left + (c[0] + 0.5) * hcs; p.y = hr.top + (c[1] + 0.5) * hch; p.vx = (Math.random() - 0.5) * 500; p.vy = (Math.random() - 0.5) * 500; p.gp = 1; });
+    }
+    const stage = Math.min(5, Math.floor(stagePos() + 0.0001)), idle = REDUCED || now - lastScroll > 280;
+    const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[stage];
+    // Where the shape forms: large, in the open background, alternating sides (centred on phones).
+    const cell = Math.round(cl(Math.min(W, H) / 52, 7, 15)), fw = TW * cell, fh = TH * cell;
+    const ox = W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05, oy = (H - fh) / 2 + 20;
+    const want = idle && (hero || shape) ? 1 : 0;
+    gather += (want - gather) * (1 - Math.exp(-dt * (want ? 2.6 : 9)));
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let p = 0; p < N; p++) {
-      const a = A[p], b = B[p];
-      // a wave sweeps left to right: each column starts a little after the one before
-      const mp = ease(cl(m * 1.5 - (a[0] / TW) * 0.5));
-      const x = lp(a[0], b[0], mp), y = lp(a[1], b[1], mp), v = lp(a[2], b[2], mp), arc = Math.sin(Math.PI * mp);
-      let px = dx + x * cell + cell / 2, py = dy + y * cell + cell / 2 - arc * 14;
-      let size = (cell - 1) * (1 + arc * 0.9);            // squares swell mid-flight: the figure "pixelates", then sharpens
-      if (!settled) { px = lp(hr.left + (x + 0.5) * hcs, px, k); py = lp(hr.top + (y + 0.5) * hch, py, k); size = lp(hs, size, k); }
-      const c = Math.round(26 + v * 25.5);
-      g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`;
-      if (settled) g.fillRect(dx + a[0] * cell, dy + a[1] * cell, cell - 1, cell - 1);
-      else g.fillRect(px - size / 2, py - size / 2, size, size);
-      if (size >= 12) { g.font = `500 ${size * 0.52}px "Fira Code", monospace`; g.fillStyle = v > 5 ? '#121212' : '#cfcfcf'; g.fillText(String(Math.round(v)), px, py); }
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      const gpWant = cl((gather - p.d) / 0.5); p.gp += (gpWant - p.gp) * (1 - Math.exp(-dt * 5));   // each square joins in its own time
+      let tx = p.x, ty = p.y, ts = cell * 0.42, tv = p.v, bright = 0.45;
+      if (hero) { const c = MAPS[0][i]; tx = hr.left + (c[0] + 0.5) * hcs; ty = hr.top + (c[1] + 0.5) * hch; ts = hs; tv = c[2]; bright = 1; }
+      else if (shape) { const c = shape[i]; tx = ox + (c[0] + 0.5) * cell; ty = oy + (c[1] + 0.5) * cell; ts = cell - 1; tv = c[2]; bright = 0.5; }
+      if (REDUCED) { p.x = tx; p.y = ty; p.gp = hero || shape ? 1 : 0; if (!hero && !shape) { p.x = p.fx * W; p.y = p.fy * H; } }
+      else {
+        // free: drift on a slow current, loosely tied to a home spot so the field stays spread out
+        const ang = Math.sin(p.x * 0.004 + t * 0.3 + p.ph) * 3 + Math.cos(p.y * 0.005 - t * 0.2) * 2;
+        let ax = Math.cos(ang) * 46 + (p.fx * W - p.x) * 0.22, ay = Math.sin(ang) * 46 + (p.fy * H - p.y) * 0.22;
+        if (hero || shape) { ax = lp(ax, (tx - p.x) * p.k, p.gp); ay = lp(ay, (ty - p.y) * p.k, p.gp); }
+        const damp = Math.exp(-dt * lp(1.3, 11, p.gp));
+        p.vx = (p.vx + ax * dt) * damp; p.vy = (p.vy + ay * dt) * damp; p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      const size = lp(cell * 0.42, ts, p.gp), val = lp(p.v, tv, p.gp), c = Math.round(18 + val * 25.5 * lp(0.45, bright, p.gp));
+      g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      if (size >= 12) { g.font = `500 ${size * 0.52}px "Fira Code", monospace`; g.fillStyle = c > 120 ? '#121212' : `rgb(${c + 70},${c + 70},${c + 70})`; g.fillText(String(Math.round(val)), p.x, p.y); }
     }
     g.globalAlpha = 1;
   };
