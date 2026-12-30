@@ -340,7 +340,3 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .trk .ctl button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 @media (max-width: 560px) { .trk .ctl span { display: none; } .trk .ctl { padding-left: 6px; } }
 footer { padding-bottom: 120px; }
-
-/* giant stage numerals behind each section, barely lighter than the page */
-#about::before, #work::before, #projects::before, #cases::before, #contacts::before { position: absolute; right: 2vw; top: 8px; font: 700 clamp(150px, 26vw, 380px)/0.9 var(--pixel); color: #181818; pointer-events: none; z-index: 0; }
-#about::before { content: "02"; } #work::before { content: "03"; } #projects::before { content: "04"; } #cases::before { content: "05"; } #contacts::before { content: "06"; }

@@ -594,7 +594,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
     if (!REDUCED && k7.mood !== 'sleep') noise.forEach(n => { if (tgt[n.y][n.x] >= 0) return; const a = Math.max(0, Math.sin(t * 0.8 + n.p)); if (a < 0.6) return; const px = n.x * cs + (cs - s) / 2, py = n.y * ch + (ch - s) / 2, lv = Math.round(a * 4); const c = 26 + lv * 22; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s); g.fillStyle = '#8a8a8a'; g.fillText(String(lv), px + s / 2, py + s / 2); });
   };
   // K7 introduces itself, then chats now and then.
-  const lines = ['rawr. I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'nothing ships until the evals pass ✓'];
+  const lines = ['rawr. I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'psst. there are bugs on this page. click one.', 'nothing ships until the evals pass ✓'];
   let li = 0; setTimeout(() => k7Say(lines[li++]), 1600);
   setInterval(() => { if (k7.mood === 'idle' && performance.now() - k7.lastActive < 20000) k7Say(lines[li++ % lines.length]); }, 7000);
 }
@@ -906,26 +906,66 @@ $('deployForm').addEventListener('submit', e => {
     const kick = Math.min(90, Math.abs(dy));
     for (const p of P) { p.vy = cl(p.vy - dy * (1.5 + p.d * 5), -1400, 1400); p.vx = cl(p.vx + (Math.random() - 0.5) * kick * 9, -1400, 1400); }
   }, { passive: true });
+  // K7's world, behind the page: a quiet pixel sky, and software bugs that crawl around.
+  // Hover near a bug and it scurries; click it and it is fixed.
+  const STARS = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 6.28, Math.random() < 0.2 ? 2 : 1]);
+  const CLOUD = ['...####.....', '.########...', '############', '.##########.'];
+  const CLOUDS = [[0.08, 0.2, 5], [0.5, 0.34, 8], [0.82, 0.13, 6]];
+  const BUG = [['.#...#.', '..###..', '#######', '..###..', '.#...#.'], ['#.....#', '..###..', '.#####.', '..###..', '#.....#']];
+  const BUGS = [], SPLATS = [];
+  let fixed = 0; try { fixed = parseInt(localStorage.getItem('k7-bugs') || '0', 10) || 0; } catch (e) {}
+  const showFixed = () => { const el = $('bugCount'); if (el && fixed) el.textContent = `bugs fixed ${fixed} ·`; };
+  const spawnBug = () => { const left = Math.random() < 0.5; BUGS.push({ x: left ? -20 : innerWidth + 20, y: innerHeight * (0.15 + Math.random() * 0.75), a: left ? 0 : Math.PI, ph: Math.random() * 9 }); };
+  for (let i = 0; i < (innerWidth < 700 ? 2 : 4); i++) setTimeout(spawnBug, 2500 + i * 2200);
+  showFixed();
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('a, button, input, textarea, label, canvas, .fcard, .acard')) return;
+    const i = BUGS.findIndex(b => Math.hypot(b.x - e.clientX, b.y - e.clientY) < 28); if (i < 0) return;
+    const b = BUGS.splice(i, 1)[0]; SPLATS.push({ x: b.x, y: b.y, t: performance.now() });
+    fixed++; try { localStorage.setItem('k7-bugs', String(fixed)); } catch (err) {}
+    showFixed(); blip(900, 0.06); sayStage(['Got one. Bug fixed ✓', 'Squashed. Ship it.', 'Nice catch. That one was in prod.', 'Fixed ✓ Krishna would add a test for that.'][fixed % 4], 2600);
+    for (const p of P) { const dx = p.x - b.x, dy = p.y - b.y, dd = Math.hypot(dx, dy); if (dd < 220 && dd > 1) { p.vx += (dx / dd) * 700; p.vy += (dy / dd) * 700; } }
+    setTimeout(spawnBug, 3000);
+  });
+  function drawWorld(W, H, t, dt, now) {
+    // stars, drifting a little slower than the page
+    const so = scrollY * 0.06;
+    for (const [sx, sy, ph, sz] of STARS) { const y = ((sy * H * 1.4 - so) % (H * 1.4) + H * 1.4) % (H * 1.4); if (y > H) continue; g.globalAlpha = REDUCED ? 0.5 : 0.25 + 0.45 * Math.abs(Math.sin(t * 0.7 + ph)); g.fillStyle = '#6b6b6b'; g.fillRect(Math.round(sx * W), Math.round(y), sz, sz); }
+    g.globalAlpha = 1;
+    // a pixel moon at night, a pixel sun by day (the visitor's own clock)
+    const hr = new Date().getHours(), night = hr >= 18 || hr < 6, cx = W - Math.min(150, W * 0.16), cy = 150 - Math.min(60, scrollY * 0.04), u = 5;
+    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const inn = x * x + y * y <= 36; if (!inn) continue; if (night && (x - 3) * (x - 3) + (y + 2) * (y + 2) <= 30) continue; g.fillStyle = night ? '#2c2c2c' : '#262626'; g.fillRect(cx + x * u, cy + y * u, u, u); }
+    if (!night) for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + (REDUCED ? 0 : t * 0.05); g.fillStyle = '#222222'; g.fillRect(Math.round((cx + Math.cos(a) * 46) / u) * u, Math.round((cy + Math.sin(a) * 46) / u) * u, u, u); g.fillRect(Math.round((cx + Math.cos(a) * 54) / u) * u, Math.round((cy + Math.sin(a) * 54) / u) * u, u, u); }
+    // slow clouds
+    g.fillStyle = '#1a1a1a';
+    CLOUDS.forEach(([x0, y0, sp], k) => { const x = (((x0 * W + (REDUCED ? 0 : t * sp)) % (W + 120)) + W + 120) % (W + 120) - 100, y = y0 * H - scrollY * 0.03 * (k + 1); CLOUD.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(x) + i * 8, Math.round(y) + j * 8, 8, 8); })); });
+    // bugs
+    for (const b of BUGS) {
+      const dp = Math.hypot(b.x - bgx, b.y - bgy), scared = dp < 110;
+      if (!REDUCED) {
+        if (scared) b.a = Math.atan2(b.y - bgy, b.x - bgx);
+        else { b.a += (Math.sin(t * 1.3 + b.ph) + Math.sin(t * 0.37 + b.ph * 2)) * 0.9 * dt; const tx = W / 2 - b.x, ty = H / 2 - b.y; if (b.x < 30 || b.x > W - 30 || b.y < 90 || b.y > H - 90) b.a = Math.atan2(ty, tx); }
+        const sp = scared ? 190 : 34; b.x += Math.cos(b.a) * sp * dt; b.y += Math.sin(b.a) * sp * dt;
+      }
+      const fr = BUG[REDUCED ? 0 : Math.floor(t * (scared ? 14 : 6) + b.ph) % 2], s = 3;
+      g.fillStyle = scared ? '#a6a6a6' : '#4a4a4a';
+      fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(b.x) + (i - 3.5) * s, Math.round(b.y) + (j - 2.5) * s, s, s); }));
+    }
+    // a fixed bug pops into pixels
+    for (let i = SPLATS.length - 1; i >= 0; i--) {
+      const sp = SPLATS[i], k = (now - sp.t) / 900; if (k > 1) { SPLATS.splice(i, 1); continue; }
+      g.globalAlpha = 1 - k; g.fillStyle = '#f5f5f5';
+      for (let j = 0; j < 10; j++) { const a = j * 0.63 + sp.x; g.fillRect(sp.x + Math.cos(a) * k * 46, sp.y + Math.sin(a) * k * 46, 4, 4); }
+      g.font = '500 13px "Fira Code", monospace'; g.textAlign = 'center'; g.fillText('fixed ✓', sp.x, sp.y - 18 - k * 26);
+      g.globalAlpha = 1;
+    }
+  }
   window.drawTravel = now => {
     const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), t = now / 1000; last = now;
-    // The backdrop: a quiet grid of dots that drifts slower than the page. Each dot is really a number:
-    // they surface under the pointer (attention), along a slow diagonal sweep, and in the odd sparkle.
-    {
-      const gc = 34, off = (scrollY * 0.25) % gc, rowBase = Math.floor((scrollY * 0.25) / gc), band = (((t * 0.07) % 1.5) - 0.25) * (W + H);
-      g.font = '400 11px "Fira Code", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (let r = -1; r <= H / gc + 1; r++) for (let c = 0; c <= W / gc; c++) {
-        const x = c * gc + gc / 2, y = r * gc + gc / 2 - off, hsh = (((c + 11) * 73856093) ^ ((r + rowBase + 7) * 19349663)) >>> 0;
-        let a = 0; const dp = Math.hypot(x - bgx, y - bgy);
-        if (dp < 170) a = (1 - dp / 170) * 0.6;
-        if (!REDUCED) { const db = Math.abs(x + y - band); if (db < 90) a = Math.max(a, (1 - db / 90) * 0.18); if ((hsh + Math.floor(t * 1.2 + (hsh % 7))) % 131 === 0) a = Math.max(a, 0.32); }
-        if (a > 0.03) { g.globalAlpha = a; g.fillStyle = '#f5f5f5'; g.fillText(String(((hsh >>> 3) + (dp < 170 && !REDUCED ? Math.floor(t * 3) : 0)) % 10), x, y); }
-        else { g.globalAlpha = 1; g.fillStyle = '#202020'; g.fillRect(x - 1, y - 1, 2, 2); }
-      }
-      g.globalAlpha = 1;
-    }
+    drawWorld(W, H, t, dt, now);
     const show = ss(0.02, 0.2, cl(scrollY / (H * 0.7)));
     heroCv.style.opacity = String(1 - show);
     if (show <= 0) { active = false; return; }
@@ -962,7 +1002,6 @@ $('deployForm').addEventListener('submit', e => {
       }
       const size = lp(cell * 0.42, ts, p.gp), val = lp(p.v, tv, p.gp), c = Math.round(18 + val * 25.5 * lp(0.45, bright, p.gp));
       g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(p.x - size / 2, p.y - size / 2, size, size);
-      if (size >= 12) { g.font = `500 ${size * 0.52}px "Fira Code", monospace`; g.fillStyle = c > 120 ? '#121212' : `rgb(${c + 70},${c + 70},${c + 70})`; g.fillText(String(Math.round(val)), p.x, p.y); }
     }
     g.globalAlpha = 1;
   };
