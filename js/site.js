@@ -346,7 +346,7 @@ const PINS = {
   pipeline: { art: 'pipeline', T: 8, label: 'Run it yourself', t: 'Scroll to run the subpoena pipeline', steps: [[0, 'A package of 3,400 pages arrives'], [0.12, 'OCR reads every page'], [0.3, 'Each page lands in one of 28 tiers'], [0.5, 'Fields are extracted'], [0.7, 'Transactions are reconciled'], [0.76, 'Two weeks became twenty minutes ✓']] },
   eurus: { art: 'eurus', T: 9, label: 'Operate Eurus', t: 'Scroll to send two requests through Eurus', steps: [[0, 'The IT desk asks a question'], [0.1, 'Guardrails, retrieval, model gateway'], [0.3, 'A cited answer goes back'], [0.5, 'A refund request starts a workflow'], [0.7, 'A human approves the risky step'], [0.82, 'Ticket created, audit log updated ✓']] },
 };
-const pinHTML = (id, P) => `<div class="pin" data-pin="${id}"><div class="stick"><div><p class="label">${esc(P.label)}</p><h3>${esc(P.t)}</h3><ol>${P.steps.map(([, s]) => `<li>${esc(s)}</li>`).join('')}</ol><div class="bar"><i></i></div><p class="mut" style="font:400 12px var(--mono);margin:10px 0 0">your scroll is the clock ↓</p></div><div class="screen"><canvas></canvas></div></div></div>`;
+const pinHTML = (id, P) => `<div class="pin" data-pin="${id}"><div class="stick"><div><p class="label">${esc(P.label)}</p><h3>${esc(P.t)}</h3><ol>${P.steps.map(([, s]) => `<li>${esc(s)}</li>`).join('')}</ol><div class="prog"><i></i></div><p class="mut" style="font:400 12px var(--mono);margin:10px 0 0">your scroll is the clock ↓</p></div><div class="screen"><canvas></canvas></div></div></div>`;
 $('pinPipe').innerHTML = pinHTML('pipeline', PINS.pipeline);
 { const fp = $('projlist').querySelector('.proj'); if (fp) fp.insertAdjacentHTML('afterend', pinHTML('eurus', PINS.eurus)); }
 
@@ -795,7 +795,7 @@ window.drawPins = () => { window.pinOn = false; pinEls.forEach(el => {
   paint(el.querySelector('canvas'), P.art, p * P.T * 0.999, true);
   let on = 0; P.steps.forEach(([a], i) => { if (p >= a) on = i; });
   el.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === on));
-  const bar = el.querySelector('.bar i'); if (bar) bar.style.width = `${p * 100}%`;
+  const bar = el.querySelector('.prog i'); if (bar) bar.style.width = `${p * 100}%`;
 }); };
 
 // Stage changes dissolve into digits; the ending launches K7 on a trail of numbers.
@@ -889,6 +889,15 @@ $('deployForm').addEventListener('submit', e => {
     fromFn((x, y) => { if (ell(x, y, 12.5, 9, 4.6, 8.2)) return y % 3 === 0 && y < 13 && Math.abs(x - 12.5) < 3.5 ? 3 : 7; const r = Math.hypot(x - 12.5, y - 11); if (y >= 11 && r > 7.2 && r < 8.8) return 5; if (y >= 19 && y <= 24 && (x === 12 || x === 13)) return 5; return y >= 25 && y <= 26 && x >= 8 && x <= 17 ? 6 : -1; }),
     // satellite (research)
     fromFn((x, y) => { if (x >= 10 && x <= 15 && y >= 12 && y <= 19) return x >= 12 && x <= 13 && y >= 15 && y <= 16 ? 2 : 7; if (y >= 13 && y <= 18 && ((x >= 1 && x <= 8) || (x >= 17 && x <= 24))) return (x % 3 === 1 || y === 15) ? 3 : 5; if (y === 15 && (x === 9 || x === 16)) return 5; if ((x === 12 || x === 13) && y >= 8 && y <= 11) return 5; const r = Math.hypot(x - 12.5, y - 8); if (y <= 8 && r > 3.2 && r < 4.8) return 6; return ell(x, y, 12.5, 2, 1, 1) ? 9 : -1; }),
+    // document with a folded corner (the subpoena pipeline scene)
+    fromFn((x, y) => {
+      if (x < 5 || x > 20 || y < 2 || y > 27) return -1;
+      const k = (x - 15) + (7 - y);            // distance past the fold line in the top right corner
+      if (k > 5) return -1;
+      if (x >= 15 && y <= 7) return 4;
+      if (y >= 10 && y <= 24 && y % 3 === 1 && x >= 8 && x <= (y === 22 ? 13 : 17)) return 2;
+      return 7;
+    }),
   ];
   const N = Math.max(...SHAPES.map(s => s.length));
   SHAPES.forEach(s => s.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
@@ -899,7 +908,7 @@ $('deployForm').addEventListener('submit', e => {
   // the square simply eases from wherever it is drifting to its place, and eases back out again.
   const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const projEls = [...document.querySelectorAll('.proj')];
+  const projEls = [...document.querySelectorAll('.proj')], runEl = $('run'), eurusPin = document.querySelector('.pin[data-pin="eurus"]');
   let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, pinK = 0, curKey = null, pendKey = null, pendSince = 0, letGo = false, maxGp = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
@@ -1016,8 +1025,11 @@ $('deployForm').addEventListener('submit', e => {
     // The shape belongs to the place on the page, not to the scroll gesture. Scrolling inside one
     // section (or through a long pinned scene) leaves it exactly as it is. Only when you arrive
     // somewhere new, and stay there a moment, do the squares let go once and gather into the next shape.
+    // The two scroll-driven scenes have their own shape: a document for the subpoena pipeline, the chat bubble for Eurus.
+    const mid = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top < H * 0.5 && r.bottom > H * 0.5; };
+    if (mid(runEl)) shapeIdx = 8; else if (mid(eurusPin)) shapeIdx = 3;
     const key = stage === 0 ? (hr.bottom > 140 ? 'h' : null) : shapeIdx;
-    if (!pin && key !== pendKey) { pendKey = key; pendSince = now; }   // a pinned scene keeps whatever shape it started with
+    if (key !== pendKey) { pendKey = key; pendSince = now; }
     if (pendKey === curKey) { if (letGo) { letGo = false; wantSince = now; } }
     else if (REDUCED) curKey = pendKey;
     else if (now - pendSince > 260) letGo = true;
@@ -1025,7 +1037,7 @@ $('deployForm').addEventListener('submit', e => {
     const hero = curKey === 'h', shape = hero || curKey == null ? null : MAPS[curKey];
     const want = curKey != null && !letGo;
     const cell = Math.round(cl(Math.min(W, H) / 62, 6, 13)), fw = TW * cell, fh = TH * cell;
-    const side = curKey === 2 || curKey === 4 ? 0 : 1;   // work and case studies sit on the left, the rest on the right
+    const side = curKey === 2 || curKey === 4 || curKey === 8 ? 0 : 1;   // work and case studies sit on the left, the rest on the right
     const ox = Math.round(W < 900 ? (W - fw) / 2 : side ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
     let mg = 0;
     for (let i = 0; i < N; i++) {
@@ -1051,7 +1063,7 @@ $('deployForm').addEventListener('submit', e => {
       let x = lp(p.fx, tx, e), y = lp(p.fy, ty, e);
       if (e > 0 && e < 1) { const dx = tx - p.fx, dy = ty - p.fy, dl = Math.hypot(dx, dy) || 1, amp = Math.sin(Math.PI * e) * p.arc * Math.min(1, dl / 300); x += (-dy / dl) * amp; y += (dx / dl) * amp; }   // a gentle curved path
       const size = lp(cell * 0.45 * near, ts, e), val = lp(p.v, tv, e), c = Math.round(18 + val * 25.5 * lp(0.45 * near, bright, e));
-      g.globalAlpha = show * lp(1, 0.35, pinK); g.fillStyle = `rgb(${c},${c},${c})`;
+      g.globalAlpha = show * lp(1, 0.28, pinK); g.fillStyle = `rgb(${c},${c},${c})`;
       if (e >= 1) g.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
       else g.fillRect(x - size / 2, y - size / 2, size, size);
     }

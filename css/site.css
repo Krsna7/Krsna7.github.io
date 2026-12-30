@@ -326,8 +326,8 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .pin ol { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 6px; font: 400 14px var(--mono); color: var(--mut); }
 .pin li { padding: 8px 12px; border-left: 2px solid var(--line); }
 .pin li.on { color: var(--fg); border-color: var(--fg); background: var(--bg2); }
-.pin .bar { height: 2px; background: var(--line); margin-top: 18px; }
-.pin .bar i { display: block; height: 100%; width: 0; background: var(--fg); }
+.pin .prog { height: 2px; background: var(--line); margin-top: 18px; }
+.pin .prog i { display: block; height: 100%; width: 0; background: var(--fg); }
 @media (max-width: 860px) { .pin .stick { grid-template-columns: minmax(0, 1fr); align-content: center; } .pin li:not(.on) { display: none; } }
 /* K7 walks along the bottom of the screen as you scroll */
 .trk { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; z-index: 45; pointer-events: none; transform: translateY(110%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
