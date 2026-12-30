@@ -1006,7 +1006,7 @@ $('deployForm').addEventListener('submit', e => {
     let shapeIdx = stage;
     if (stage === 3) { let best = 0, bd = 1e9; projEls.forEach((el, k) => { const r = el.getBoundingClientRect(), dd = Math.abs((r.top + r.bottom) / 2 - H / 2); if (dd < bd) { bd = dd; best = k; } }); shapeIdx = [3, 6, 7][best] || 3; }
     const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[shapeIdx];
-    const cell = Math.round(cl(Math.min(W, H) / 52, 7, 15)), fw = TW * cell, fh = TH * cell;
+    const cell = Math.round(cl(Math.min(W, H) / 62, 6, 13)), fw = TW * cell, fh = TH * cell;
     const ox = Math.round(W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
     // A shape forms once the scroll rests, then holds through small scroll movements; it only lets go
     // after a real move (about 160px) or a change of section. Pinned scenes keep the squares drifting.
