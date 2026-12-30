@@ -594,7 +594,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
     if (!REDUCED && k7.mood !== 'sleep') noise.forEach(n => { if (tgt[n.y][n.x] >= 0) return; const a = Math.max(0, Math.sin(t * 0.8 + n.p)); if (a < 0.6) return; const px = n.x * cs + (cs - s) / 2, py = n.y * ch + (ch - s) / 2, lv = Math.round(a * 4); const c = 26 + lv * 22; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s); g.fillStyle = '#8a8a8a'; g.fillText(String(lv), px + s / 2, py + s / 2); });
   };
   // K7 introduces itself, then chats now and then.
-  const lines = ['rawr. I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'psst. there are bugs on this page. click one.', 'nothing ships until the evals pass ✓'];
+  const lines = ['rawr. I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'nothing ships until the evals pass ✓'];
   let li = 0; setTimeout(() => k7Say(lines[li++]), 1600);
   setInterval(() => { if (k7.mood === 'idle' && performance.now() - k7.lastActive < 20000) k7Say(lines[li++ % lines.length]); }, 7000);
 }
@@ -906,59 +906,81 @@ $('deployForm').addEventListener('submit', e => {
     const kick = Math.min(90, Math.abs(dy));
     for (const p of P) { p.vy = cl(p.vy - dy * (1.5 + p.d * 5), -1400, 1400); p.vx = cl(p.vx + (Math.random() - 0.5) * kick * 9, -1400, 1400); }
   }, { passive: true });
-  // K7's world, behind the page: a quiet pixel sky, and software bugs that crawl around.
-  // Hover near a bug and it scurries; click it and it is fixed.
-  const STARS = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 6.28, Math.random() < 0.2 ? 2 : 1]);
+  // K7's world, behind the page. The sky follows your scroll from day to night, and a few small
+  // agents quietly build workflows in the background: they carry blocks into place, wire them up,
+  // get a check mark, and start again somewhere else. Everything here is dim on purpose.
+  const STARS = Array.from({ length: 80 }, () => [Math.random(), Math.random(), Math.random() * 6.28, Math.random() < 0.2 ? 2 : 1]);
   const CLOUD = ['...####.....', '.########...', '############', '.##########.'];
   const CLOUDS = [[0.08, 0.2, 5], [0.5, 0.34, 8], [0.82, 0.13, 6]];
-  const BUG = [['.#...#.', '..###..', '#######', '..###..', '.#...#.'], ['#.....#', '..###..', '.#####.', '..###..', '#.....#']];
-  const BUGS = [], SPLATS = [];
-  let fixed = 0; try { fixed = parseInt(localStorage.getItem('k7-bugs') || '0', 10) || 0; } catch (e) {}
-  const showFixed = () => { const el = $('bugCount'); if (el && fixed) el.textContent = `bugs fixed ${fixed} ·`; };
-  const spawnBug = () => { const left = Math.random() < 0.5; BUGS.push({ x: left ? -20 : innerWidth + 20, y: innerHeight * (0.15 + Math.random() * 0.75), a: left ? 0 : Math.PI, ph: Math.random() * 9 }); };
-  for (let i = 0; i < (innerWidth < 700 ? 2 : 4); i++) setTimeout(spawnBug, 2500 + i * 2200);
-  showFixed();
-  document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('a, button, input, textarea, label, canvas, .fcard, .acard')) return;
-    const i = BUGS.findIndex(b => Math.hypot(b.x - e.clientX, b.y - e.clientY) < 28); if (i < 0) return;
-    const b = BUGS.splice(i, 1)[0]; SPLATS.push({ x: b.x, y: b.y, t: performance.now() });
-    fixed++; try { localStorage.setItem('k7-bugs', String(fixed)); } catch (err) {}
-    showFixed(); blip(900, 0.06); sayStage(['Got one. Bug fixed ✓', 'Squashed. Ship it.', 'Nice catch. That one was in prod.', 'Fixed ✓ Krishna would add a test for that.'][fixed % 4], 2600);
-    for (const p of P) { const dx = p.x - b.x, dy = p.y - b.y, dd = Math.hypot(dx, dy); if (dd < 220 && dd > 1) { p.vx += (dx / dd) * 700; p.vy += (dy / dd) * 700; } }
-    setTimeout(spawnBug, 3000);
-  });
-  function drawWorld(W, H, t, dt, now) {
-    // stars, drifting a little slower than the page
-    const so = scrollY * 0.06;
-    for (const [sx, sy, ph, sz] of STARS) { const y = ((sy * H * 1.4 - so) % (H * 1.4) + H * 1.4) % (H * 1.4); if (y > H) continue; g.globalAlpha = REDUCED ? 0.5 : 0.25 + 0.45 * Math.abs(Math.sin(t * 0.7 + ph)); g.fillStyle = '#6b6b6b'; g.fillRect(Math.round(sx * W), Math.round(y), sz, sz); }
-    g.globalAlpha = 1;
-    // a pixel moon at night, a pixel sun by day (the visitor's own clock)
-    const hr = new Date().getHours(), night = hr >= 18 || hr < 6, cx = W - Math.min(150, W * 0.16), cy = 150 - Math.min(60, scrollY * 0.04), u = 5;
-    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const inn = x * x + y * y <= 36; if (!inn) continue; if (night && (x - 3) * (x - 3) + (y + 2) * (y + 2) <= 30) continue; g.fillStyle = night ? '#2c2c2c' : '#262626'; g.fillRect(cx + x * u, cy + y * u, u, u); }
-    if (!night) for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + (REDUCED ? 0 : t * 0.05); g.fillStyle = '#222222'; g.fillRect(Math.round((cx + Math.cos(a) * 46) / u) * u, Math.round((cy + Math.sin(a) * 46) / u) * u, u, u); g.fillRect(Math.round((cx + Math.cos(a) * 54) / u) * u, Math.round((cy + Math.sin(a) * 54) / u) * u, u, u); }
-    // slow clouds
-    g.fillStyle = '#1a1a1a';
-    CLOUDS.forEach(([x0, y0, sp], k) => { const x = (((x0 * W + (REDUCED ? 0 : t * sp)) % (W + 120)) + W + 120) % (W + 120) - 100, y = y0 * H - scrollY * 0.03 * (k + 1); CLOUD.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(x) + i * 8, Math.round(y) + j * 8, 8, 8); })); });
-    // bugs
-    for (const b of BUGS) {
-      const dp = Math.hypot(b.x - bgx, b.y - bgy), scared = dp < 110;
-      if (!REDUCED) {
-        if (scared) b.a = Math.atan2(b.y - bgy, b.x - bgx);
-        else { b.a += (Math.sin(t * 1.3 + b.ph) + Math.sin(t * 0.37 + b.ph * 2)) * 0.9 * dt; const tx = W / 2 - b.x, ty = H / 2 - b.y; if (b.x < 30 || b.x > W - 30 || b.y < 90 || b.y > H - 90) b.a = Math.atan2(ty, tx); }
-        const sp = scared ? 190 : 34; b.x += Math.cos(b.a) * sp * dt; b.y += Math.sin(b.a) * sp * dt;
+  const BOT = [['.####.', '#.##.#', '######', '.####.', '.#..#.'], ['.####.', '#.##.#', '######', '.####.', '#....#']];
+  // workflow layouts: node positions (px from the site's origin) and the links between them
+  const FLOWS = [
+    { n: [[0, 0], [70, -34], [70, 34], [140, 0], [205, 0]], e: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]] },
+    { n: [[0, 0], [66, 0], [132, -36], [132, 36], [198, 0]], e: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4]] },
+    { n: [[0, -30], [0, 30], [72, 0], [144, 0]], e: [[0, 2], [1, 2], [2, 3]] },
+  ];
+  const SITES = [];
+  const newSite = (s, k) => {
+    const W = innerWidth, H = innerHeight, f = FLOWS[Math.floor(Math.random() * FLOWS.length)];
+    Object.assign(s, { f, x: W * (k % 2 ? 0.58 + Math.random() * 0.2 : 0.04 + Math.random() * 0.16), y: H * (0.3 + Math.random() * 0.4), placed: f.n.map(() => false), claimed: f.n.map(() => false), wires: 0, phase: 'build', t0: 0 });
+    s.bots = s.bots || [0, 1].map(j => ({ x: s.x - 60 - j * 30, y: s.y + 70, task: -1, carry: false, ph: j * 3 }));
+  };
+  for (let k = 0; k < (innerWidth < 700 ? 1 : 2); k++) { const s = {}; newSite(s, k); s.k = k; SITES.push(s); }
+  function drawSites(t, dt, now, dim) {
+    for (const s of SITES) {
+      const f = s.f, depot = [s.x - 46, s.y + 64];
+      let fade = 1;
+      if (s.phase === 'build' && s.placed.every(Boolean)) { s.phase = 'wire'; s.t0 = now; }
+      if (s.phase === 'wire') { s.wires = Math.min(f.e.length, Math.floor((now - s.t0) / 550)); if (s.wires >= f.e.length && now - s.t0 > f.e.length * 550 + 300) { s.phase = 'done'; s.t0 = now; } }
+      if (s.phase === 'done' && now - s.t0 > 3800) { s.phase = 'fade'; s.t0 = now; }
+      if (s.phase === 'fade') { fade = 1 - (now - s.t0) / 1200; if (fade <= 0) { newSite(s, s.k); continue; } }
+      const done = s.phase === 'done' || s.phase === 'fade', pulse = done && now - s.t0 < 700;
+      g.globalAlpha = fade * dim;
+      // links: an elbow line from node to node
+      g.fillStyle = pulse ? '#4a4a4a' : '#2a2a2a';
+      for (let i = 0; i < (s.phase === 'build' ? 0 : done ? f.e.length : s.wires); i++) { const [a, b] = f.e[i], A = f.n[a], B = f.n[b], mx = s.x + (A[0] + B[0]) / 2; g.fillRect(s.x + A[0], s.y + A[1] - 1, mx - s.x - A[0], 2); g.fillRect(mx - 1, s.y + Math.min(A[1], B[1]) - 1, 2, Math.abs(B[1] - A[1]) + 2); g.fillRect(mx, s.y + B[1] - 1, s.x + B[0] - mx, 2); }
+      // nodes
+      f.n.forEach(([nx, ny], i) => { if (!s.placed[i]) { g.fillStyle = '#1e1e1e'; g.fillRect(s.x + nx - 6, s.y + ny - 6, 12, 2); g.fillRect(s.x + nx - 6, s.y + ny + 4, 12, 2); return; } g.fillStyle = pulse ? '#6b6b6b' : '#343434'; g.fillRect(s.x + nx - 7, s.y + ny - 7, 14, 14); g.fillStyle = '#161616'; g.fillRect(s.x + nx - 3, s.y + ny - 3, 6, 6); });
+      if (done) { const [lx, ly] = f.n[f.n.length - 1]; g.fillStyle = '#6b6b6b'; [[0, 2], [1, 3], [2, 2], [3, 1], [4, 0]].forEach(([i, j]) => g.fillRect(s.x + lx + 16 + i * 3, s.y + ly - 6 + j * 3, 3, 3)); }
+      // the agents
+      for (const b of s.bots) {
+        let tx = b.x, ty = b.y;
+        if (s.phase === 'build') {
+          if (b.task < 0 || s.placed[b.task]) { b.task = s.claimed.findIndex(c => !c); if (b.task >= 0) s.claimed[b.task] = true; b.carry = false; }
+          if (b.task >= 0) { if (!b.carry) { tx = depot[0]; ty = depot[1]; } else { tx = s.x + f.n[b.task][0]; ty = s.y + f.n[b.task][1] + 14; } }
+        } else { tx = s.x + f.n[0][0] - 30 - b.ph * 6; ty = s.y + f.n[0][1] + 40; }
+        const dx = tx - b.x, dy = ty - b.y, dd = Math.hypot(dx, dy), moving = dd > 2;
+        if (!REDUCED && moving) { const st = Math.min(dd, 46 * dt); b.x += (dx / dd) * st; b.y += (dy / dd) * st; }
+        else if (REDUCED) { b.x = tx; b.y = ty; }
+        if (!moving && s.phase === 'build' && b.task >= 0) { if (!b.carry) b.carry = true; else { s.placed[b.task] = true; b.task = -1; b.carry = false; } }
+        const fr = BOT[moving ? Math.floor(t * 7 + b.ph) % 2 : 0], u = 2, hop = done && !REDUCED ? Math.abs(Math.sin(t * 5 + b.ph)) * 3 : 0;
+        g.fillStyle = '#4a4a4a';
+        fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(b.x) + (i - 3) * u, Math.round(b.y - hop) + (j - 5) * u, u, u); }));
+        if (b.carry) { g.fillStyle = '#343434'; g.fillRect(Math.round(b.x) - 5, Math.round(b.y) - 22, 10, 10); }
       }
-      const fr = BUG[REDUCED ? 0 : Math.floor(t * (scared ? 14 : 6) + b.ph) % 2], s = 3;
-      g.fillStyle = scared ? '#a6a6a6' : '#4a4a4a';
-      fr.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(b.x) + (i - 3.5) * s, Math.round(b.y) + (j - 2.5) * s, s, s); }));
     }
-    // a fixed bug pops into pixels
-    for (let i = SPLATS.length - 1; i >= 0; i--) {
-      const sp = SPLATS[i], k = (now - sp.t) / 900; if (k > 1) { SPLATS.splice(i, 1); continue; }
-      g.globalAlpha = 1 - k; g.fillStyle = '#f5f5f5';
-      for (let j = 0; j < 10; j++) { const a = j * 0.63 + sp.x; g.fillRect(sp.x + Math.cos(a) * k * 46, sp.y + Math.sin(a) * k * 46, 4, 4); }
-      g.font = '500 13px "Fira Code", monospace'; g.textAlign = 'center'; g.fillText('fixed ✓', sp.x, sp.y - 18 - k * 26);
-      g.globalAlpha = 1;
-    }
+    g.globalAlpha = 1;
+  }
+  function drawWorld(W, H, t, dt, now) {
+    // The sky: day at the top of the page, night by the bottom.
+    const prog = cl(scrollY / Math.max(1, document.documentElement.scrollHeight - H)), night = ss(0.35, 0.7, prog);
+    const top = Math.round(lp(36, 9, night)), bot = Math.round(lp(24, 18, night));
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgb(${top},${top},${top})`); gr.addColorStop(1, `rgb(${bot},${bot},${bot})`);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // stars come out as it gets dark
+    if (night > 0.02) for (const [sx, sy, ph, sz] of STARS) { g.globalAlpha = night * (REDUCED ? 0.6 : 0.3 + 0.6 * Math.abs(Math.sin(t * 0.7 + ph))); g.fillStyle = '#8a8a8a'; g.fillRect(Math.round(sx * W), Math.round(sy * H * 0.9), sz, sz); }
+    const u = 5, disc = (cx, cy, crescent, col) => { g.fillStyle = col; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { if (x * x + y * y > 36) continue; if (crescent && (x - 3) * (x - 3) + (y + 2) * (y + 2) <= 30) continue; g.fillRect(Math.round(cx / u) * u + x * u, Math.round(cy / u) * u + y * u, u, u); } };
+    // the sun crosses the sky and sets
+    const sunT = cl(prog / 0.6), sunA = 1 - ss(0.42, 0.6, prog);
+    if (sunA > 0.01) { const cx = lp(W * 0.16, W * 0.88, sunT), cy = H * 0.18 + sunT * sunT * H * 0.95; g.globalAlpha = sunA; disc(cx, cy, false, '#4a4a4a'); for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + (REDUCED ? 0 : t * 0.05); g.fillRect(Math.round((cx + Math.cos(a) * 46) / u) * u, Math.round((cy + Math.sin(a) * 46) / u) * u, u, u); g.fillRect(Math.round((cx + Math.cos(a) * 55) / u) * u, Math.round((cy + Math.sin(a) * 55) / u) * u, u, u); } }
+    // the moon rises
+    const moonT = cl((prog - 0.45) / 0.55), moonA = ss(0.45, 0.62, prog);
+    if (moonA > 0.01) { g.globalAlpha = moonA; disc(lp(W * 0.14, W * 0.84, moonT), lp(H * 1.08, H * 0.2, ss(0, 1, moonT)), true, '#5c5c5c'); }
+    g.globalAlpha = 1;
+    // slow clouds, paler by day
+    const cc = Math.round(lp(46, 22, night)); g.fillStyle = `rgb(${cc},${cc},${cc})`;
+    CLOUDS.forEach(([x0, y0, sp], k) => { const x = (((x0 * W + (REDUCED ? 0 : t * sp)) % (W + 120)) + W + 120) % (W + 120) - 100, y = y0 * H - scrollY * 0.02 * (k + 1) % (H * 0.3); CLOUD.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(x) + i * 8, Math.round(y) + j * 8, 8, 8); })); });
+    drawSites(t, dt, now, 1);
   }
   window.drawTravel = now => {
     const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
