@@ -501,43 +501,41 @@ $('snd').addEventListener('click', () => {
 // nobody moves for a while, gets dizzy if you scroll too fast, and its eyes follow you.
 const K7W = 26, K7H = 30;
 function k7Target(look = 0, blink = false, wave = 0, mood = 'idle') {
+  // K7 is a robot dinosaur, seen from the side and facing right.
   const g = Array.from({ length: K7H }, () => Array(K7W).fill(-1));
   const set = (x, y, v) => { if (x >= 0 && x < K7W && y >= 0 && y < K7H) g[y][x] = v; };
   const shade = (x, y, base) => Math.max(1, Math.min(9, Math.round(base + 1.6 - (x + y) / (K7W + K7H) * 3.2)));
-  // rounded rectangle test
   const rr = (x, y, x0, y0, x1, y1, r) => { if (x < x0 || x > x1 || y < y0 || y > y1) return false; const cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x, cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y; return Math.hypot(x - cx, y - cy) <= r + 0.3; };
-  // antenna: a round light on a short stem
-  for (const x of [12, 13]) { set(x, 0, 9); set(x, 1, 9); set(x, 2, 6); set(x, 3, 6); }
-  // big rounded head with small ear pods
-  for (let y = 4; y <= 16; y++) for (let x = 4; x <= 21; x++) if (rr(x, y, 4, 4, 21, 16, 3)) set(x, y, shade(x, y, 6));
-  for (let y = 9; y <= 11; y++) { set(2, y, 3); set(3, y, 4); set(22, y, 4); set(23, y, 3); }
-  // dark visor
-  for (let y = 7; y <= 13; y++) for (let x = 6; x <= 19; x++) if (rr(x, y, 6, 7, 19, 13, 2)) set(x, y, 1);
-  const ex = Math.round(look);
-  const eye = (cx, kind) => {
-    if (kind === 'open') { for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
-    if (kind === 'closed') { set(cx + ex, 9, 6); set(cx + 1 + ex, 9, 6); }
-    if (kind === 'happy') { set(cx + ex, 9, 9); set(cx + 1 + ex, 8, 9); set(cx + 2 + ex, 9, 9); }
-    if (kind === 'big') { for (let dy = -1; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
-    if (kind === 'x') { set(cx - 1, 8, 9); set(cx + 1, 8, 9); set(cx, 9, 9); set(cx - 1, 10, 9); set(cx + 1, 10, 9); }
-  };
-  const L = mood === 'happy' ? 'happy' : mood === 'surprised' ? 'big' : mood === 'sleep' ? 'closed' : mood === 'dizzy' ? 'x' : blink ? 'closed' : 'open';
-  const R = mood === 'wink' ? 'closed' : L;
-  eye(mood === 'happy' ? 8 : 9, L); eye(mood === 'happy' ? 14 : 15, R);
-  if (mood === 'surprised') { set(12, 12, 7); set(13, 12, 7); }
-  else if (mood === 'sleep') { set(12, 12, 5); set(13, 12, 5); }
-  else if (mood === 'dizzy') { for (let x = 10; x <= 15; x++) set(x, 12, (x % 2) ? 6 : 3); }
-  else if (mood === 'happy' || mood === 'wink') { for (let x = 10; x <= 15; x++) set(x, 12, 6); set(11, 13, 6); set(12, 13, 6); set(13, 13, 6); set(14, 13, 6); }
-  else { for (let x = 11; x <= 14; x++) set(x, 12, 6); }
-  // neck, a plain rounded body, legs and feet
-  for (let x = 11; x <= 14; x++) set(x, 17, 3);
-  for (let y = 18; y <= 26; y++) for (let x = 7; x <= 18; x++) if (rr(x, y, 7, 18, 18, 26, 2)) set(x, y, shade(x, y, 5));
-  for (const x of [9, 10, 15, 16]) { set(x, 27, 4); set(x, 28, 4); }
-  for (const x of [8, 9, 10, 15, 16, 17]) set(x, 29, 6);
-  // arms with hands; the right one waves
-  for (let y = 19; y <= 24; y++) { set(4, y, 4); set(5, y, 4); } set(4, 25, 6); set(5, 25, 6);
-  if (wave) { for (let k = 0; k < 6; k++) { const x = 20 + Math.round(k * 0.6) + (wave > 0 ? 0 : (k > 3 ? 1 : 0)); set(x, 20 - k, 4); set(x + 1, 20 - k, 4); } const hx = 23 + (wave > 0 ? 0 : 1); set(hx, 14, 6); set(hx + 1, 14, 6); set(hx, 13, 6); set(hx + 1, 13, 6); }
-  else { for (let y = 19; y <= 24; y++) { set(20, y, 4); set(21, y, 4); } set(20, 25, 6); set(21, 25, 6); }
+  // antenna light on the head
+  for (const x of [17, 18]) { set(x, 0, 9); set(x, 1, 9); set(x, 2, 6); }
+  // head with a snout, and a shorter lower jaw
+  for (let y = 3; y <= 10; y++) for (let x = 13; x <= 24; x++) if (rr(x, y, 13, 3, 24, 10, 2)) set(x, y, shade(x, y, 6));
+  for (let y = 11; y <= 13; y++) for (let x = 13; x <= 21; x++) if (!(y === 13 && x > 19)) set(x, y, shade(x, y, 6));
+  // visor with one eye (side view)
+  for (let y = 5; y <= 8; y++) for (let x = 15; x <= 22; x++) if (rr(x, y, 15, 5, 22, 8, 1)) set(x, y, 1);
+  const ex = 18 + Math.round(look), kind = mood === 'happy' ? 'happy' : mood === 'surprised' ? 'big' : mood === 'sleep' || mood === 'wink' || blink ? 'closed' : mood === 'dizzy' ? 'x' : 'open';
+  if (kind === 'open') { for (let dy = 0; dy < 3; dy++) { set(ex, 5 + dy, 9); set(ex + 1, 5 + dy, 9); } }
+  if (kind === 'big') { for (let dy = 0; dy < 4; dy++) for (let dx = -1; dx < 2; dx++) set(ex + dx, 5 + dy, 9); }
+  if (kind === 'closed') { set(ex - 1, 7, 7); set(ex, 7, 7); set(ex + 1, 7, 7); }
+  if (kind === 'happy') { set(ex - 1, 7, 9); set(ex, 6, 9); set(ex + 1, 6, 9); set(ex + 2, 7, 9); }
+  if (kind === 'x') { set(ex - 1, 5, 9); set(ex + 1, 5, 9); set(ex, 6, 9); set(ex - 1, 7, 9); set(ex + 1, 7, 9); }
+  // mouth: a slit along the snout; it opens when surprised and turns up when happy
+  for (let x = 18; x <= 24; x++) set(x, 10, 2);
+  if (mood === 'surprised' || mood === 'dizzy') for (let x = 18; x <= 21; x++) set(x, 11, 2);
+  if (mood === 'happy' || mood === 'wink') set(17, 9, 2);
+  // neck and a plain rounded body
+  for (let y = 12; y <= 14; y++) for (let x = 11; x <= 16; x++) set(x, y, shade(x, y, 5));
+  for (let y = 13; y <= 23; y++) for (let x = 6; x <= 17; x++) if (rr(x, y, 6, 13, 17, 23, 3)) set(x, y, shade(x, y, 5));
+  // back plates
+  set(10, 11, 7); set(9, 12, 7); set(8, 12, 7); set(6, 13, 7); set(5, 14, 7); set(5, 15, 7); set(4, 17, 7);
+  // tail, tapering down to the left
+  [[3, 6, 18], [2, 6, 19], [1, 6, 20], [0, 5, 21], [0, 3, 22]].forEach(([x0, x1, y]) => { for (let x = x0; x <= x1; x++) set(x, y, shade(x, y, 5)); });
+  // a small arm; it waves
+  if (wave) { const up = wave > 0 ? 1 : 0; set(18, 16 - up, 4); set(19, 15 - up, 4); set(20, 14 - up + (up ? 1 : 0), 4); set(21, 14 - up, 6); }
+  else { set(18, 16, 4); set(19, 16, 4); set(20, 16, 4); set(20, 17, 6); }
+  // legs and feet
+  for (let y = 24; y <= 27; y++) { for (const x of [8, 9, 10]) set(x, y, 4); for (const x of [13, 14, 15]) set(x, y, 4); }
+  for (let x = 8; x <= 12; x++) set(x, 28, 6); for (let x = 13; x <= 17; x++) set(x, 28, 6);
   return g;
 }
 const k7 = { mood: 'idle', until: 0, jumpUntil: 0, pokes: 0, lastActive: performance.now(), say: null };
@@ -555,7 +553,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
   addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); look = cl((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1); wake(); }, { passive: true });
   addEventListener('keydown', wake);
   // Poke K7: it jumps, changes face and says something.
-  const POKES = ['hey!', 'that tickles.', 'I’m 780 numbers. be gentle.', 'ok ok, I’m awake.', 'fun fact: Krishna solved 300+ DSA problems.', 'you really like clicking. respect.', 'beep. boop. that’s all I’ve got.', 'I run on evals and coffee. mostly evals.'];
+  const POKES = ['hey!', 'that tickles.', 'I’m a few hundred numbers. be gentle.', 'ok ok, I’m awake.', 'fun fact: Krishna solved 300+ DSA problems.', 'you really like clicking. respect.', 'beep. boop. that’s all I’ve got.', 'I run on evals and coffee. mostly evals.'];
   const poke = () => { k7.pokes++; k7.jumpUntil = performance.now() + 260; k7Mood(['happy', 'surprised', 'wink'][k7.pokes % 3], 1400); k7Say(POKES[(k7.pokes - 1) % POKES.length]); k7.lastActive = performance.now(); };
   cv.addEventListener('click', poke);
   cv.tabIndex = 0; cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
@@ -581,7 +579,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
       let v = target < 0 ? lp(cur[y][x] * 0.35, 0, k) : lp(cur[y][x], target, k);
       if (target >= 0 && t > 1.8 && !REDUCED && k7.mood !== 'sleep') v += Math.sin(t * 1.3 + x * 0.4 + y * 0.3) * 0.35;
       if (mx >= 0) { const dd = Math.hypot(x + 0.5 - mx, y + 0.5 - my); if (dd < 4) v += (4 - dd) * (target >= 0 ? 0.9 : 0.6); }
-      if (ty <= 1 && (x === 12 || x === 13)) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
+      if (ty <= 1 && (x === 17 || x === 18)) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
       const px = x * cs + (cs - s) / 2, py = y * ch + (ch - s) / 2;
       if (v < 0.6) { g.fillStyle = '#1e1e1e'; g.fillRect(px + s * 0.42, py + s * 0.42, s * 0.16, s * 0.16); continue; }
       const lv = Math.max(0, Math.min(9, v)), c = Math.round(26 + lv * 25.5);
@@ -596,7 +594,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
     if (!REDUCED && k7.mood !== 'sleep') noise.forEach(n => { if (tgt[n.y][n.x] >= 0) return; const a = Math.max(0, Math.sin(t * 0.8 + n.p)); if (a < 0.6) return; const px = n.x * cs + (cs - s) / 2, py = n.y * ch + (ch - s) / 2, lv = Math.round(a * 4); const c = 26 + lv * 22; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s); g.fillStyle = '#8a8a8a'; g.fillText(String(lv), px + s / 2, py + s / 2); });
   };
   // K7 introduces itself, then chats now and then.
-  const lines = ['hi, I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'nothing ships until the evals pass ✓'];
+  const lines = ['rawr. I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'nothing ships until the evals pass ✓'];
   let li = 0; setTimeout(() => k7Say(lines[li++]), 1600);
   setInterval(() => { if (k7.mood === 'idle' && performance.now() - k7.lastActive < 20000) k7Say(lines[li++ % lines.length]); }, 7000);
 }
@@ -653,7 +651,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
 }
 
 /* ---------- K7 cameos beside each section ---------- */
-const MINI = ['.....a......', '.....h......', '..hhhhhhhh..', '.hffffffffh.', '.hfeeffeefh.', '.hfeeffeefh.', '.hffmmmmffh.', '..hhhhhhhh..', '....nnnn....', '.bbbbbbbbbb.', 'bbbbbccbbbbb', 'bbbbbbbbbbbb', 'bbbbbbbbbbbb', '.bb......bb.'];
+const MINI = ['.......a....', '.....hhhhhh.', '.....hfehhh.', '.....hhhhhh.', '.....hhhmmm.', '....hhhh....', 'b..bbbbbh...', 'bbbbbbbbbc..', '.bbbbbbbb...', '..bbbbbbb...', '...bbbbb....', '...bb.bb....', '...b...b....', '...bb..bb...'];
 const MC = { a: '#f5f5f5', h: '#bdbdbd', f: '#1c1c1c', e: '#f5f5f5', m: '#8a8a8a', n: '#5c5c5c', b: '#8f8f8f', c: '#f5f5f5' };
 const PROPS = {
   // laptop: K7 types; the screen lines change
