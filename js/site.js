@@ -571,7 +571,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
     const tgt = k7Target(REDUCED ? 0 : look, blink, wave, k7.mood);
     const jump = now < k7.jumpUntil ? 1 : 0;
     const cs = W / K7W, ch = H / K7H, s = Math.min(cs, ch) * 0.86;
-    g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);
     g.font = `500 ${Math.max(7, s * 0.52)}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let y = 0; y < K7H; y++) for (let x = 0; x < K7W; x++) {
       const ty = y + jump, target = ty < K7H ? tgt[ty][x] : -1;
@@ -581,7 +581,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
       if (mx >= 0) { const dd = Math.hypot(x + 0.5 - mx, y + 0.5 - my); if (dd < 4) v += (4 - dd) * (target >= 0 ? 0.9 : 0.6); }
       if (ty <= 1 && (x === 17 || x === 18)) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
       const px = x * cs + (cs - s) / 2, py = y * ch + (ch - s) / 2;
-      if (v < 0.6) { g.fillStyle = '#1e1e1e'; g.fillRect(px + s * 0.42, py + s * 0.42, s * 0.16, s * 0.16); continue; }
+      if (v < 0.6) continue;
       const lv = Math.max(0, Math.min(9, v)), c = Math.round(26 + lv * 25.5);
       g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s);
       if (target >= 0 || lv > 2) { g.fillStyle = lv > 5 ? '#121212' : '#cfcfcf'; g.fillText(String(Math.round(lv)), px + s / 2, py + s / 2 + s * 0.04); }
@@ -919,6 +919,7 @@ $('deployForm').addEventListener('submit', e => {
     { n: [[0, 0], [66, 0], [132, -36], [132, 36], [198, 0]], e: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4]] },
     { n: [[0, -30], [0, 30], [72, 0], [144, 0]], e: [[0, 2], [1, 2], [2, 3]] },
   ];
+  const PATCHES = [[0.1, 0.35, 250], [0.88, 0.8, 300], [0.62, 0.05, 200], [0.3, 1.25, 280], [0.8, 1.5, 230]];
   const SITES = [];
   const newSite = (s, k) => {
     const W = innerWidth, H = innerHeight, f = FLOWS[Math.floor(Math.random() * FLOWS.length)];
@@ -980,6 +981,18 @@ $('deployForm').addEventListener('submit', e => {
     // slow clouds, paler by day
     const cc = Math.round(lp(46, 22, night)); g.fillStyle = `rgb(${cc},${cc},${cc})`;
     CLOUDS.forEach(([x0, y0, sp], k) => { const x = (((x0 * W + (REDUCED ? 0 : t * sp)) % (W + 120)) + W + 120) % (W + 120) - 100, y = y0 * H - scrollY * 0.02 * (k + 1) % (H * 0.3); CLOUD.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillRect(Math.round(x) + i * 8, Math.round(y) + j * 8, 8, 8); })); });
+    // very light dotted patches: only in a few soft areas, fading out at their edges
+    const gc = 26, py0 = scrollY * 0.3, span = H * 1.8;
+    g.fillStyle = '#ffffff';
+    for (const [bx, by, br] of PATCHES) {
+      const cx = bx * W, cy = (((by * H - py0) % span) + span) % span - H * 0.4;
+      if (cy < -br || cy > H + br) continue;
+      for (let y = Math.floor((cy - br) / gc) * gc; y <= cy + br; y += gc) for (let x = Math.floor((cx - br) / gc) * gc; x <= cx + br; x += gc) {
+        const dd = Math.hypot(x - cx, y - cy); if (dd >= br) continue;
+        g.globalAlpha = (1 - dd / br) * 0.16; g.fillRect(x, Math.round(y), 2, 2);
+      }
+    }
+    g.globalAlpha = 1;
     drawSites(t, dt, now, 1);
   }
   window.drawTravel = now => {
