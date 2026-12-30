@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krishna Nimmala · AI Engineer</title>
+<meta name="claude:search" content="A dark, monochrome portfolio website for an AI engineer, set in Fira Code and Open Sans: a split hero headline with a case-study carousel, an about section with skill boxes, a work timeline table, project showcases with live animated demos, a grid of case studies that open into detail views, and a contact footer with the name set large. Personal developer portfolio, résumé site.">
+<meta name="description" content="Krishna Nimmala, AI engineer in Hyderabad. Multi-agent systems, RAG, voice agents and the evals that keep them honest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Open+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Palette and type: black, white and two greys; Fira Code for structure, Open Sans for reading. */
+:root { --bg: #121212; --bg2: #1a1a1a; --line: #3d3d3d; --mut: #a6a6a6; --fg: #f5f5f5; --mono: "Fira Code", ui-monospace, Menlo, monospace; --sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--fg); color-scheme: dark; font: 300 17px/1.6 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+em { font-style: italic; font-weight: 400; color: var(--fg); }
+::selection { background: var(--fg); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); position: relative; }
+section { position: relative; padding: clamp(64px, 9vw, 120px) 0; }
+.label { font: 500 14px var(--mono); color: var(--fg); margin: 0 0 28px; }
+.label::before { content: "... /"; color: var(--mut); } .label::after { content: " ..."; color: var(--mut); }
+.mut { color: var(--mut); }
+/* thin circle outlines drifting behind sections */
+.ring { position: absolute; border: 1px solid var(--line); border-radius: 50%; pointer-events: none; z-index: 0; }
+.wrap > *:not(.ring) { position: relative; z-index: 1; }
+
+/* buttons: a pill plus a round arrow */
+.go { display: inline-flex; gap: 8px; align-items: center; }
+.pill { font: italic 400 16px var(--sans); color: var(--bg); background: var(--fg); border: 1px solid var(--fg); border-radius: 999px; padding: 10px 28px; min-height: 46px; min-width: 180px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
+.pill.ghost { background: transparent; color: var(--fg); border-color: var(--line); min-width: 0; padding: 8px 18px; min-height: 44px; font-size: 14px; }
+.pill:hover { background: transparent; color: var(--fg); }
+.pill.ghost:hover { border-color: var(--fg); }
+.arw { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--fg); background: transparent; color: var(--fg); display: inline-grid; place-items: center; font: 400 20px var(--mono); text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
+.arw.sm { width: 40px; height: 40px; font-size: 17px; }
+.arw:hover, .arw.on { background: var(--fg); color: var(--bg); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags span { font: 400 13px var(--mono); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 20; background: rgba(18,18,18,.86); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+header.scrolled { border-bottom-color: var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
+.brand { font: 500 15px var(--mono); text-decoration: none; white-space: nowrap; }
+nav.main { display: flex; gap: clamp(10px, 3vw, 40px); font: 400 14px var(--sans); overflow-x: auto; scrollbar-width: none; }
+nav.main a { text-decoration: none; color: var(--mut); padding: 10px 2px; white-space: nowrap; }
+nav.main a:hover, nav.main a.on { color: var(--fg); }
+.res { font: 500 14px var(--mono); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; white-space: nowrap; }
+@media (max-width: 760px) { nav.main { display: none; } }
+
+/* hero */
+.hero { padding-top: clamp(40px, 7vw, 80px); }
+/* Fira Code letters are 0.6em wide, so "AI Engineer" (11 letters) is 6.6em: sized to always fit on one line */
+.big { font: 600 clamp(40px, 9.2vw, 124px)/1 var(--mono); letter-spacing: -.02em; margin: 0 0 clamp(24px, 4vw, 40px); white-space: nowrap; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: start; }
+.hero-grid .goal { max-width: 46ch; font-size: clamp(17px, 1.6vw, 20px); color: var(--mut); }
+.hero .top-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+.hero .right { justify-self: end; text-align: right; }
+.social { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; margin: clamp(32px, 5vw, 56px) 0 clamp(32px, 4vw, 48px); }
+.social a { font: italic 400 14px var(--sans); color: var(--fg); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 20px; min-height: 42px; display: inline-flex; align-items: center; gap: 8px; }
+.social a:hover { border-color: var(--fg); }
+@media (max-width: 860px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .hero .right { justify-self: start; text-align: left; } }
+
+/* carousel of featured case studies */
+.car { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.track { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 8px; }
+.track::-webkit-scrollbar { display: none; }
+.fcard { flex: 0 0 min(560px, 84vw); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--bg2); min-height: 240px; opacity: .55; transition: opacity .3s; }
+.fcard.on { opacity: 1; }
+.fcard .pic { background: #1f1f1f; position: relative; min-height: 220px; }
+.fcard canvas, .ptile canvas, .acard canvas, .modal canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fcard .txt { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.fcard h3, .acard h3 { margin: 0; font: 600 17px/1.35 var(--mono); min-height: 2.7em; text-wrap: balance; }
+.fcard p, .acard p { margin: 0; font-size: 14px; color: var(--mut); }
+.fcard .go, .acard .go { margin-top: auto; }
+.fcard .pill, .acard .pill { min-width: 140px; font-size: 14px; min-height: 40px; padding: 8px 20px; }
+@media (max-width: 620px) { .fcard { grid-template-columns: minmax(0, 1fr); } .car > .arw { display: none; } .car { grid-template-columns: minmax(0, 1fr); } }
+
+/* about */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: start; }
+.lead { font-size: clamp(18px, 1.7vw, 22px); color: var(--mut); margin: 0 0 28px; max-width: 46ch; }
+.skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.skill { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.skill b { display: block; font: 400 13px var(--sans); color: var(--mut); margin-bottom: 6px; }
+.skill div { font: 400 13.5px/1.7 var(--mono); }
+.skill.wide { grid-column: 1 / -1; }
+.photo { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 5; position: relative; background: #1a1a1a; }
+.photo canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.photo figcaption { position: absolute; left: 14px; bottom: 12px; font: 400 12px var(--mono); color: var(--mut); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.facts div { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.facts b { display: block; font: 600 24px var(--mono); }
+.facts span { font-size: 13px; color: var(--mut); }
+@media (max-width: 860px) { .about-grid { grid-template-columns: minmax(0, 1fr); } .photo { max-width: 420px; } }
+@media (max-width: 520px) { .skills, .facts { grid-template-columns: minmax(0, 1fr); } }
+
+/* work timeline */
+.h2 { font: 600 clamp(34px, 5.6vw, 76px)/1.05 var(--mono); margin: 0 0 28px; letter-spacing: -.02em; text-wrap: balance; }
+.h2.r { text-align: left; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.tl { border-top: 1px solid var(--line); }
+.tl a { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1.6fr) 40px; gap: 16px; align-items: center; padding: 18px 16px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .2s, color .2s; border-radius: 0; }
+.tl a:hover, .tl a:focus-visible { background: var(--fg); color: var(--bg); border-radius: 10px; }
+.tl a:hover .mut, .tl a:focus-visible .mut { color: #3d3d3d; }
+.tl .yr { font: 400 14px var(--mono); }
+.tl .yr small { display: block; font: 300 12px var(--sans); color: var(--mut); }
+.tl .co { font: 500 16px var(--mono); }
+.tl .role { font: 400 14px var(--mono); }
+.tl .ic { justify-self: end; font: 400 18px var(--mono); }
+.total { text-align: left; margin-top: 16px; font: 400 14px var(--sans); color: var(--mut); }
+.total b { display: block; font: 600 18px var(--mono); color: var(--fg); }
+@media (max-width: 700px) { .tl a { grid-template-columns: minmax(0, 1fr) 28px; } .tl .co, .tl .role { grid-column: 1; } .tl .ic { grid-row: 1; grid-column: 2; } }
+
+/* projects */
+.proj { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); gap: 32px clamp(24px, 5vw, 64px); align-items: center; margin-bottom: clamp(64px, 9vw, 110px); }
+.proj.flip { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr); }
+.proj.flip .info { order: 2; }
+.proj h3 { margin: 0 0 14px; font: 600 clamp(22px, 2.4vw, 28px)/1.2 var(--mono); text-wrap: balance; }
+.proj .info p { color: var(--mut); margin: 18px 0 22px; font-size: 16px; }
+.collage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(56px, 7vw, 86px); gap: 12px; }
+.ptile { position: relative; border-radius: 20px; overflow: hidden; background: #1f1f1f; border: 1px solid var(--line); }
+.ptile.big { grid-column: span 4; grid-row: span 3; }
+.ptile.tall { grid-column: span 2; grid-row: span 3; }
+.ptile.sm { grid-column: span 2; grid-row: span 2; }
+.ptile.wide { grid-column: span 4; grid-row: span 2; }
+.ptile .tag { position: absolute; left: 12px; top: 10px; font: 400 11px var(--mono); color: var(--mut); z-index: 2; }
+.ptile .stat { position: absolute; left: 16px; bottom: 14px; z-index: 2; }
+.ptile .stat b { display: block; font: 600 clamp(22px, 2.6vw, 32px)/1.05 var(--mono); }
+.ptile .stat span { font-size: 12.5px; color: var(--mut); }
+@media (max-width: 900px) { .proj, .proj.flip { grid-template-columns: minmax(0, 1fr); } .proj.flip .info { order: 0; } }
+
+/* case studies grid */
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.acard { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--bg2); display: flex; flex-direction: column; }
+.acard .pic { position: relative; aspect-ratio: 16 / 10; background: #1f1f1f; border-bottom: 1px solid var(--line); }
+.acard .txt { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.acard .meta { font: 400 12px var(--mono); color: var(--mut); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 26px; }
+.filters button { font: italic 400 14px var(--sans); color: var(--mut); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; min-height: 42px; cursor: pointer; }
+.filters button[aria-pressed=true] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+
+/* detail view */
+.modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(0,0,0,.72); padding: 18px; }
+.modal.on { display: grid; }
+.sheet { width: min(980px, 100%); max-height: calc(100vh - 36px); overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; }
+.sheet .pic { position: relative; aspect-ratio: 16 / 9; background: #1f1f1f; border-bottom: 1px solid var(--line); }
+.sheet .body { padding: clamp(20px, 4vw, 36px); display: grid; gap: 16px; }
+.sheet h3 { margin: 0; font: 600 clamp(24px, 3vw, 34px)/1.15 var(--mono); }
+.sheet p { margin: 0; color: var(--mut); max-width: 70ch; }
+.sheet .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sheet .num b { font: 600 32px var(--mono); margin-right: 10px; }
+
+/* footer */
+footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40px; position: relative; overflow: hidden; }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+/* "Krishna Nimmala" is 15 letters = 9em, sized to fit one line at any width */
+.fname { grid-column: 1 / -1; font: 600 clamp(30px, 8vw, 112px)/1 var(--mono); margin: 0 0 12px; letter-spacing: -.02em; white-space: nowrap; }
+.fname span { display: inline; }
+.fcol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; grid-column: 1 / -1; }
+@media (min-width: 861px) { .fcol { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr); } .fcol .box { grid-column: auto; } }
+.fcol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; align-content: start; }
+.fcol ul a { color: var(--mut); text-decoration: none; }
+.fcol ul a:hover { color: var(--fg); }
+.box { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; font: 400 13px/1.8 var(--mono); grid-column: 1 / -1; }
+.box a { text-decoration: none; overflow-wrap: anywhere; }
+.copy { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 40px; font: 400 12px var(--mono); color: var(--mut); }
+@media (max-width: 860px) { .foot { grid-template-columns: minmax(0, 1fr); } }
+
+/* reveal on scroll */
+.rv { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; transition: none; } }
+
+/* ---------- live layer ---------- */
+/* custom cursor: a dot and a ring that swells over anything clickable (mouse only) */
+.cur, .cur-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100; border-radius: 50%; mix-blend-mode: difference; display: none; }
+.cur { width: 6px; height: 6px; background: #fff; margin: -3px 0 0 -3px; }
+.cur-ring { width: 36px; height: 36px; border: 1px solid #fff; margin: -18px 0 0 -18px; transition: width .25s, height .25s, margin .25s, background .25s; }
+.cur-ring.hot { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(255,255,255,.08); }
+@media (pointer: fine) { .cur, .cur-ring { display: block; } body.has-cur, body.has-cur a, body.has-cur button { cursor: none; } }
+/* scroll progress along the top edge */
+.prog { position: fixed; top: 0; left: 0; height: 1px; background: var(--fg); z-index: 30; width: 0; }
+/* live clock and status in the header */
+.now { display: flex; align-items: center; gap: 8px; font: 400 12.5px var(--mono); color: var(--mut); white-space: nowrap; }
+.now i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg); animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.right-bar { display: flex; align-items: center; gap: 22px; }
+@media (max-width: 980px) { .now { display: none; } }
+/* hero letters rise into place */
+.big .ln { display: block; overflow: hidden; padding-bottom: .04em; white-space: nowrap; }
+.big .ch { display: inline-block; transform: translateY(105%); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.big.up .ch { transform: none; }
+/* a typed status line under the goal */
+.typed { font: 400 15px var(--mono); color: var(--fg); margin-top: 18px; min-height: 1.6em; }
+.typed .k { color: var(--mut); }
+.typed .caret { display: inline-block; width: .6em; height: 1.05em; background: var(--fg); vertical-align: -0.15em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.scrollcue { display: flex; align-items: center; gap: 10px; font: 400 12px var(--mono); color: var(--mut); margin-top: 26px; }
+.scrollcue span { width: 1px; height: 34px; background: linear-gradient(var(--fg), transparent); animation: drop 1.8s infinite; transform-origin: top; }
+@keyframes drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+/* rings drift with scroll; a small dot orbits some of them */
+.ring { will-change: transform; }
+.ring .orb { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--fg); left: 50%; top: 0; transform-origin: 3.5px calc(var(--r) + 3.5px); animation: orbit var(--d, 18s) linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+/* marquee of the stack, two rows moving opposite ways */
+.marq { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; padding: 18px 0; display: grid; gap: 10px; }
+.marq .row { display: flex; width: max-content; gap: 0; animation: slide 46s linear infinite; font: 500 clamp(18px, 2.4vw, 30px) var(--mono); white-space: nowrap; }
+.marq .row.b { animation-direction: reverse; animation-duration: 58s; color: var(--mut); font-weight: 400; }
+.marq .row span { padding: 0 22px; }
+.marq .row span::after { content: "/"; margin-left: 44px; color: var(--line); }
+.marq:hover .row { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+/* work rows: a live preview follows the pointer */
+.peek { position: fixed; left: 0; top: 0; width: 260px; height: 162px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #1f1f1f; pointer-events: none; z-index: 40; opacity: 0; transform: translate(-50%, -50%) scale(.85); transition: opacity .2s, transform .2s; }
+.peek.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.peek canvas { width: 100%; height: 100%; display: block; }
+@media (pointer: coarse) { .peek { display: none; } }
+/* tiles and cards tilt toward the pointer */
+.tilt { transition: transform .35s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+/* footer name: letters lift one by one on hover */
+.fname .ch { display: inline-block; transition: transform .35s cubic-bezier(.2,.8,.2,1), color .35s; }
+.fname .ch:hover { transform: translateY(-12px); color: var(--mut); }
+@media (prefers-reduced-motion: reduce) {
+  .big .ch { transform: none; transition: none; } .marq .row, .ring .orb, .now i, .scrollcue span, .typed .caret { animation: none; }
+  .cur, .cur-ring { display: none !important; } body.has-cur, body.has-cur a, body.has-cur button { cursor: auto; }
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="cur" id="cur" aria-hidden="true"></div><div class="cur-ring" id="curRing" aria-hidden="true"></div>
+<div class="peek" id="peek" aria-hidden="true"><canvas id="peekc"></canvas></div>
+<header id="hdr">
+  <div class="wrap bar">
+    <a class="brand" href="#top">Krishna Nimmala</a>
+    <nav class="main" aria-label="Main">
+      <a href="#about">About</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#cases">Case studies</a><a href="#contacts">Contacts</a>
+    </nav>
+    <div class="right-bar"><span class="now"><i></i><span id="clock">Hyderabad · IST</span></span><a class="res" href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero: the split headline, the goal, socials and featured case studies -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="ring" style="width:520px;height:520px;right:-140px;top:-120px"></span>
+      <span class="ring" style="width:220px;height:220px;right:120px;top:40px"></span>
+      <h1 class="big">AI Engineer</h1>
+      <div class="hero-grid">
+        <div>
+          <p class="goal rv" style="margin:0">My goal is to build <em>agents that do real work</em>, and the <em>evals that prove it</em>, so shipping AI stays boring in the best way.</p>
+          <div class="typed" id="typed" aria-live="off"></div>
+          <div class="scrollcue"><span></span>scroll</div>
+        </div>
+        <div class="right">
+          <div class="go rv"><a class="pill" href="#projects">Projects</a><a class="arw" href="#projects" aria-label="Go to projects">→</a></div>
+        </div>
+      </div>
+      <div class="social rv">
+        <a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:krsna1123@gmail.com">Email</a>
+        <a href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume</a>
+      </div>
+      <div class="car rv">
+        <button class="arw sm" type="button" id="prev" aria-label="Previous">←</button>
+        <div class="track" id="track"></div>
+        <button class="arw sm" type="button" id="next" aria-label="Next">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- The stack, on a loop -->
+  <div class="marq" aria-label="Stack"><div class="row" id="marqA"></div><div class="row b" id="marqB"></div></div>
+
+  <!-- About -->
+  <section id="about">
+    <div class="wrap">
+      <span class="ring" style="width:640px;height:640px;left:-360px;top:40px"></span>
+      <p class="label rv">About me</p>
+      <div class="about-grid">
+        <div>
+          <p class="lead rv">Hello, I’m Krishna, an <em>AI engineer</em> in Hyderabad. I build <em>multi-agent systems, retrieval and voice agents</em> for production, and I care about measuring them: if a change can’t prove it’s better, it doesn’t ship.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+        <div>
+          <figure class="photo rv" style="margin:0"><canvas id="photo" width="40" height="50"></canvas><figcaption>replace with your photo · assets/photo.jpg</figcaption></figure>
+          <div class="facts rv"><div><b data-count="2" data-suffix="+">0</b><span>years building AI</span></div><div><b data-count="139">0</b><span>agent workflows shipped</span></div><div><b data-count="98.38" data-suffix="%">0</b><span>classification accuracy</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section id="work">
+    <div class="wrap">
+      <span class="ring" style="width:420px;height:420px;right:-200px;top:-60px"></span>
+      <p class="label rv">Experience</p>
+      <h2 class="h2 r rv">Work</h2>
+      <div class="tl rv" id="tl"></div>
+      <div class="total rv">work experience <b>2 years 3 months</b></div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="wrap" id="projlist">
+      <span class="ring" style="width:560px;height:560px;left:30%;top:80px"></span>
+      <p class="label rv">Projects</p>
+    </div>
+  </section>
+
+  <!-- Case studies -->
+  <section id="cases">
+    <div class="wrap">
+      <span class="ring" style="width:480px;height:480px;right:-240px;top:120px"></span>
+      <p class="label rv">Deep dives</p>
+      <h2 class="h2 r rv">Case studies</h2>
+      <div class="filters rv" id="filters" role="group" aria-label="Filter case studies"></div>
+      <div class="agrid" id="agrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Contacts -->
+<footer id="contacts">
+  <div class="wrap">
+    <span class="ring" style="width:600px;height:600px;right:-220px;bottom:-320px"></span>
+    <p class="label">Contacts</p>
+    <div class="foot">
+      <p class="fname"><span>Krishna</span><span>&nbsp;</span><span>Nimmala</span></p>
+      <div class="fcol">
+        <ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#projects">Projects</a></li><li><a href="#cases">Case studies</a></li></ul>
+        <ul><li><a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="assets/Krishna_Nimmala_Resume.pdf" target="_blank" rel="noopener">Resume</a></li></ul>
+        <div class="box">AI Engineer · Hyderabad, India<br>email · <a href="mailto:krsna1123@gmail.com">krsna1123@gmail.com</a><br>open to talking about agents, evals and RAG</div>
+      </div>
+    </div>
+    <div class="social" style="justify-content:flex-start;margin-bottom:0">
+      <a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:krsna1123@gmail.com">Email</a>
+    </div>
+    <div class="copy"><span>© 2026 Krishna Nimmala</span><span>designed &amp; built by hand · Fira Code + Open Sans</span></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="sheet">
+    <div class="pic"><canvas id="mcanvas"></canvas></div>
+    <div class="body">
+      <div class="row"><span class="meta mut" id="mmeta"></span><button class="arw sm" type="button" id="mclose" aria-label="Close">×</button></div>
+      <h3 id="mtitle"></h3>
+      <div class="tags" id="mtags"></div>
+      <p id="mtext"></p>
+      <div class="num" id="mnum"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lp = (a, b, k) => a + (b - a) * k;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const emph = s => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+/* ---------- content (from the resume) ---------- */
+const CASES = [
+  { id: 'pipeline', area: 'Subpoena', t: 'From 2 weeks to 20 minutes', meta: 'Innover Digital · subpoena automation', d: 'An AI pipeline that *reads bank subpoena packages of thousands of pages*, classifies and extracts every document and reconciles the transactions. Turnaround fell from two weeks to twenty minutes and *costs fell by 65%*.', tags: ['Python', 'LLM-OCR', 'Azure'], num: ['20 min', 'was 2 weeks'] },
+  { id: 'agents', area: 'Subpoena', t: 'A multi-agent system on Azure AI Foundry', meta: 'Innover Digital · subpoena automation', d: 'Hosted agents on Azure AI Foundry built with Microsoft Agent Framework, *each with one job*, coordinated by an orchestrator. Infrastructure is provisioned by Terraform with zero touch, and *releases ship through GitHub Actions*.', tags: ['Agent Framework', 'AI Foundry', 'Terraform', 'GitHub Actions'], num: ['4', 'agents · one orchestrator'] },
+  { id: 'accuracy', area: 'Subpoena', t: '98.38% across 28 tiers', meta: 'Innover Digital · 1,191 test documents · 16 banks', d: '*Hybrid LLM-OCR with evidence fusion* classifies every page into 28 tiers, and extraction reaches about 95.4% across 8 tiers. Packages of thousands of pages run through *parallel multi-model inference*.', tags: ['evidence fusion', 'multi-model', 'evals'], num: ['98.38%', 'classification accuracy'] },
+  { id: 'reconcile', area: 'Subpoena', t: '92% of transactions reconciled automatically', meta: 'Innover Digital · forensic accounting', d: 'Transactions are matched in *three passes, from exact to fuzzy*, and a recommendation engine proposes the rest for a person to confirm.', tags: ['matching engine', 'recommendations'], num: ['92%', 'auto-matched'] },
+  { id: 'genie', area: 'Databricks', t: 'Ask your predictions in plain English', meta: 'Innover Digital · Databricks', d: 'An agentic LLM system with Genie agents that *answers natural-language questions over ML predictions* and business data, powered by Meta Llama 3.1 8B Instruct on Databricks Model Serving, with *customer churn risk exposed in the agent layer*.', tags: ['Databricks', 'Genie', 'Llama 3.1'], num: ['NL → SQL', 'churn risk per customer'] },
+  { id: 'forecast', area: 'Databricks', t: 'Ticket-volume forecasting at 5.1% WAPE', meta: 'Innover Digital · Databricks', d: 'An end-to-end forecasting pipeline using Databricks AutoML and *MLflow for evaluation, promotion gates*, production deployment and forecast monitoring, orchestrated with Databricks Jobs and Workflows and *CI/CD for Medallion pipelines*.', tags: ['AutoML', 'MLflow', 'Workflows'], num: ['5.1%', 'WAPE'] },
+  { id: 'dag', area: 'Workflows', t: 'A queue-driven DAG engine for agents', meta: 'Innover Digital · agentic workflow platform', d: 'A *visual workflow builder* for configuring agents, connecting tools and composing workflows, running on a *queue-driven DAG engine* with dependency-aware scheduling, parallel execution and agent coordination.', tags: ['DAG', 'queues', 'builder'], num: ['DAG', 'parallel, dependency-aware'] },
+  { id: 'mcp', area: 'Workflows', t: 'Tools on demand with MCP', meta: 'Innover Digital · agentic workflow platform', d: '*MCP clients are initialised dynamically*, tools are discovered and integrated at run time, and generated code runs *sandboxed on Bedrock Inline Agents*.', tags: ['MCP', 'Bedrock', 'sandbox'], num: ['MCP', 'tools at run time'] },
+  { id: 'lifecycle', area: 'Workflows', t: '139 workflows, gated by evals', meta: 'Innover Digital · finance · logistics · insurance', d: 'Agent lifecycle management with *DynamoDB-backed execution state* and *evaluation-gated releases* across 139 workflows in finance, logistics, insurance and other industries.', tags: ['DynamoDB', 'evals', 'lifecycle'], num: ['139', 'workflows in production'] },
+];
+const PROJECTS = [
+  { t: 'Eurus', tags: ['NestJS', 'FastAPI', 'pgvector', 'Neo4j', 'MCP'], d: 'An *enterprise AI platform* I’m building with my team: *persona-based assistants* that answer from a company’s own knowledge with citations, and *governed agentic workflows* that classify, route and act, with human approval for anything risky. Vendor-neutral models; deploys from cloud to air-gapped.', art: 'eurus', stat: ['1 platform', 'assistants + governed workflows'], link: null, linkLabel: 'Building now' },
+  { t: 'Pam · AI voice agent', tags: ['LiveKit', 'SIP', 'Python', 'RBAC'], d: 'A *multi-tenant voice agent system* with inbound and outbound SIP, caller verification, IVR/DTMF, bookings, billing and payments, and *SIP REFER handoff* to a person with a summary. Hardened with step-up auth, idempotency, circuit breakers and prompt-injection defences.', art: 'voice', stat: ['SIP', 'inbound · outbound · handoff'], link: 'https://github.com/Krsna7/Pam_voice_assistant', linkLabel: 'GitHub' },
+  { t: 'Persona-based assistant', tags: ['BM25', 'Neo4j', 'reranker', 'MCP'], d: 'A *multi-persona assistant* with configurable prompts, isolated knowledge scopes and role-aware access. Retrieval combines *dense embeddings, BM25 and cross-encoder reranking* with Neo4j multi-hop graphs, and answers come back with citations.', art: 'persona', stat: ['3 channels', 'dense · BM25 · graph'], link: null, linkLabel: 'Case study' },
+  { t: 'Satellite urban profiling', tags: ['UrbanCLIP', 'LLaMA-Adapter V2', 'PyTorch'], d: 'Research at *IIT Indore*: satellite images of Delhi, Mumbai and Pune captioned by LLaMA-Adapter V2 and aligned with their captions through *vision-language contrastive learning*, improving population-density R² by 4.1% over the baseline.', art: 'satellite', stat: ['+4.1%', 'R² on population density'], link: null, linkLabel: 'Research' },
+];
+const WORK = [
+  ['2024 – now', 'Oct 2024 · 2 yrs', 'Innover Digital', 'AI Engineer (GTM)', 'cases'],
+  ['2024', 'Jun – Sep · 4 mo', 'IIT Indore', 'Research Intern · vision-language', 'projects'],
+  ['2020 – 2024', 'B.Tech · GPA 8.08', 'Delhi Technological Univ.', 'Electrical Engineering', 'about'],
+];
+const SKILLS = [
+  ['AI & agents', 'Agent Framework / LangGraph / LiveKit / MCP / multi-agent / guardrails / LLM-as-judge'],
+  ['Retrieval', 'hybrid RAG / graph RAG / text-to-SQL / Neo4j / rerankers'],
+  ['Models & platforms', 'Azure AI Foundry / Azure OpenAI / OpenAI / Claude / Bedrock / Vertex AI'],
+  ['ML & data', 'Databricks / PySpark / MLflow / AutoML / PyTorch / LoRA / OCR'],
+  ['Cloud & backend', 'Azure / AWS / Terraform / Docker / GitHub Actions / FastAPI / NestJS / PostgreSQL', 'wide'],
+  ['Languages', 'Python / TypeScript / C++ / SQL / Bash'],
+  ['Certified', 'Claude Certified Architect / Azure Data Scientist Associate'],
+];
+
+/* ---------- demos: monochrome versions of the system animations ---------- */
+const MONO = { bg: '#1f1f1f', fg: '#f5f5f5', mut: '#a6a6a6', line: '#3d3d3d', soft: '#262626', acc: '#f5f5f5', faint: '#2e2e2e', L: ['#2a2a2a', '#3d3d3d', '#5c5c5c', '#8a8a8a', '#d9d9d9'], warn: '#c9c9c9', link: '#f5f5f5' };
+const ART = {};
+function kit(g, w, h, P) {
+  const u = w / 80;
+  const K = {
+    u, w, h, P,
+    box: (x, y, bw, bh, fill, stroke) => { g.fillStyle = fill; g.fillRect(x * u, y * u, bw * u, bh * u); if (stroke) { g.strokeStyle = stroke; g.lineWidth = Math.max(1, u / 5); g.strokeRect(x * u + 0.5, y * u + 0.5, bw * u - 1, bh * u - 1); } },
+    sq: (x, y, s, fill) => { g.fillStyle = fill; g.fillRect(x * u + u * 0.1, y * u + u * 0.1, s * u - u * 0.2, s * u - u * 0.2); },
+    text: (s, x, y, size = 1.6, color = P.fg, align = 'left', weight = 500, font = 'var') => { g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.font = `${weight} ${size * u}px ${font === 'pixel' ? 'Silkscreen, monospace' : font === 'sans' ? '"Fira Code", monospace' : '"Fira Code", monospace'}`; g.fillText(s, x * u, y * u); },
+    line: (x1, y1, x2, y2, color, wd = 0.25, dash) => { g.strokeStyle = color; g.lineWidth = wd * u; g.setLineDash(dash ? dash.map(d => d * u) : []); g.beginPath(); g.moveTo(x1 * u, y1 * u); g.lineTo(x2 * u, y2 * u); g.stroke(); g.setLineDash([]); },
+    dot: (x, y, s, color) => { g.fillStyle = color; g.fillRect((x - s / 2) * u, (y - s / 2) * u, s * u, s * u); },
+    sprite: (rows, x, y, s, color) => { g.fillStyle = color; rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') g.fillRect((x + i * s) * u, (y + j * s) * u, s * u + 0.5, s * u + 0.5); })); },
+  };
+  return K;
+}
+const BOT = ['...##...', '..####..', '.#.##.#.', '.######.', '.#....#.', '.######.', '..#..#..', '..#..#..'];
+const DOC = ['#####.', '#...##', '#.##.#', '#....#', '#.##.#', '#....#', '######'];
+const along = (a, b, k) => [lp(a[0], b[0], k), lp(a[1], b[1], k)];
+const ph = (t, T) => (t % T) / T;
+
+// 1. The subpoena pipeline: documents → OCR → classify into tiers → extract → reconcile.
+ART.pipeline = (g, K, t) => {
+  const { P } = K, T = 8, p = ph(t, T);
+  const stages = [['ocr', 22], ['classify', 38], ['extract', 54], ['reconcile', 70]];
+  K.text('subpoena package · 3,400 pages', 4, 5, 1.5, P.mut);
+  for (let i = 0; i < 6; i++) K.sprite(DOC, 4 + i * 0.5, 16 - i * 0.5, 1, i === 5 ? P.fg : P.mut);
+  K.line(11, 21, 76, 21, P.line, 0.3);
+  stages.forEach(([n, x], i) => {
+    const on = p > 0.12 + i * 0.18;
+    K.box(x - 6, 14, 12, 14, P.soft, on ? P.acc : P.line);
+    K.text(n, x, 31, 1.4, on ? P.acc : P.mut, 'center');
+  });
+  // OCR beam
+  const bx = 16 + Math.abs(Math.sin(t * 3)) * 11;
+  K.box(bx, 15, 0.4, 12, P.acc);
+  // classify: 28 tier cells
+  for (let i = 0; i < 28; i++) K.sq(32.5 + (i % 7) * 1.6, 15.5 + Math.floor(i / 7) * 2.4, 1.4, p > 0.3 + i * 0.008 ? P.L[3 + (i % 2)] : P.L[0]);
+  // extract: fields filling
+  ['bank', 'acct', 'date', 'amount'].forEach((f, i) => { K.text(f, 49.5, 16.5 + i * 2.8, 1.1, P.mut); K.box(53.5, 15.8 + i * 2.8, p > 0.5 + i * 0.05 ? 5.5 : 0.6, 1.4, P.acc); });
+  // reconcile check
+  if (p > 0.72) K.sprite(['......##', '.....##.', '#...##..', '##.##...', '.###....', '..#.....'], 67, 18, 0.9, P.acc);
+  // a document travelling
+  const dx = lp(11, 72, cl((p - 0.05) / 0.7));
+  K.sprite(DOC, dx, 18.5, 0.7, P.fg);
+  // timer
+  K.text('2 weeks', 30, 41, 2.4, P.mut, 'center', 600, 'sans');
+  K.line(22, 41, 38, 41, P.warn, 0.35);
+  K.text('→', 41, 41, 2.4, P.mut, 'center');
+  K.text(p > 0.75 ? '20 min ✓' : `${Math.round(cl(p / 0.75) * 20)} min`, 52, 41, 2.4, P.acc, 'center', 600, 'sans');
+};
+
+// 2. Multi-agent system on Azure AI Foundry, with Terraform + GitHub Actions releases.
+ART.agents = (g, K, t) => {
+  const { P } = K, T = 6, p = ph(t, T);
+  const c = [40, 20];
+  const ag = [['OCR', 14, 9], ['classifier', 66, 9], ['extractor', 14, 31], ['reconciler', 66, 31]];
+  K.text('Azure AI Foundry · hosted agents', 40, 4, 1.4, P.mut, 'center');
+  ag.forEach(([n, x, y], i) => {
+    const a = (i / 4), lit = p > a && p < a + 0.3;
+    K.line(c[0], c[1], x, y, P.line, 0.25, [0.8, 0.8]);
+    K.box(x - 7, y - 4, 14, 8, P.soft, lit ? P.acc : P.line);
+    K.sprite(BOT, x - 6, y - 3, 0.7, lit ? P.acc : P.mut);
+    K.text(n, x + 3, y, 1.3, P.fg, 'center');
+    const k = (p - a) / 0.3;
+    if (k > 0 && k < 1) { const [mx, my] = along(c, [x, y], k < 0.5 ? k * 2 : 2 - k * 2); K.dot(mx, my, 1.2, k < 0.5 ? P.L[4] : P.fg); }
+  });
+  K.box(c[0] - 6, c[1] - 5, 12, 10, P.soft, P.acc);
+  K.sprite(BOT, c[0] - 3.2, c[1] - 4, 0.8, P.fg);
+  K.text('orchestrator', c[0], c[1] + 3.6, 1.2, P.acc, 'center');
+  // release strip
+  const st = ['terraform plan', 'apply', 'build', 'deploy'];
+  st.forEach((s, i) => { const on = ph(t + i * 0.2, 4) > i * 0.22; K.box(10 + i * 16, 42, 14, 4, on ? P.L[2] : P.faint); K.text(s, 17 + i * 16, 44, 1.2, on ? '#fff' : P.mut, 'center'); });
+  K.text('GitHub Actions', 4, 40, 1.1, P.mut);
+};
+
+// 3. 28 tiers, 16 banks, accuracy counters.
+ART.accuracy = (g, K, t) => {
+  const { P } = K, T = 7, p = ph(t, T);
+  K.text('28 classification tiers', 6, 5, 1.4, P.mut);
+  for (let i = 0; i < 28; i++) {
+    const x = 6 + (i % 7) * 5.2, y = 8 + Math.floor(i / 7) * 5.2, on = p > 0.05 + i * 0.016;
+    K.box(x, y, 4.4, 4.4, on ? P.L[3 + (i % 2)] : P.L[0]);
+    if (on) K.text(String(i + 1), x + 2.2, y + 2.2, 1.1, '#fff', 'center');
+  }
+  K.text('16 banks', 50, 5, 1.4, P.mut);
+  for (let i = 0; i < 16; i++) { const on = p > 0.1 + i * 0.03; K.box(50 + (i % 4) * 6, 8 + Math.floor(i / 4) * 5.2, 5, 4.4, on ? P.soft : P.faint, on ? P.acc : P.line); K.text('B' + (i + 1), 52.5 + (i % 4) * 6, 10.2 + Math.floor(i / 4) * 5.2, 1, on ? P.fg : P.mut, 'center'); }
+  const acc = (lp(80, 98.38, ss(0.1, 0.6, p))).toFixed(2);
+  K.text(acc + '%', 6, 38, 4.4, P.fg, 'left', 600, 'sans');
+  K.text('classification · 1,191 docs', 6, 43, 1.3, P.mut);
+  K.text((lp(70, 95.4, ss(0.2, 0.7, p))).toFixed(1) + '%', 50, 38, 4.4, P.fg, 'left', 600, 'sans');
+  K.text('extraction · 8 tiers', 50, 43, 1.3, P.mut);
+};
+
+// 4. Three-tier reconciliation: statement rows matched to ledger rows.
+ART.reconcile = (g, K, t) => {
+  const { P } = K, T = 8, p = ph(t, T);
+  K.text('bank statement', 8, 5, 1.4, P.mut); K.text('ledger', 52, 5, 1.4, P.mut);
+  const n = 12, pass = r => (r < 7 ? 0 : r < 10 ? 1 : r < 11 ? 2 : 3);
+  const colors = [P.L[4], P.L[2], P.warn];
+  for (let i = 0; i < n; i++) {
+    const y = 8 + i * 2.8, j = (i * 5) % n, y2 = 8 + j * 2.8, tier = pass(i);
+    K.box(8, y, 20, 2, P.soft, P.line); K.text(`₹${(i * 3719 % 90000 + 1200).toLocaleString('en-IN')}`, 9, y + 1, 1.1, P.fg);
+    K.box(52, y, 20, 2, P.soft, P.line); K.text(`₹${(j * 3719 % 90000 + 1200).toLocaleString('en-IN')}`, 53, y + 1, 1.1, P.fg);
+    if (tier < 3 && p > 0.1 + tier * 0.25 + (i % 7) * 0.02) K.line(28, y + 1, 52, y2 + 1, colors[tier], 0.25, tier === 2 ? [0.6, 0.6] : null);
+  }
+  const m = Math.round(lp(0, 92, ss(0.1, 0.8, p)));
+  K.text(`${m}%`, 40, 44, 3.4, P.fg, 'center', 600, 'sans');
+  [['exact', P.L[4]], ['fuzzy', P.L[2]], ['suggested', P.warn]].forEach(([s, c], i) => { K.box(58 + i * 0, 41.5 + i * 2.2, 1.4, 1.4, c); K.text(s, 60.5, 42.2 + i * 2.2, 1.1, P.mut); });
+};
+
+// 5. Genie: a question becomes SQL, then a churn chart.
+ART.genie = (g, K, t) => {
+  const { P } = K, T = 9, p = ph(t, T);
+  const q = 'which customers are likely to churn next month?';
+  K.box(6, 4, 68, 6, P.soft, P.line);
+  K.text(q.slice(0, Math.floor(cl(p / 0.25) * q.length)), 8, 7, 1.4, P.fg);
+  const sql = ['SELECT customer, churn_risk', 'FROM predictions.churn', 'WHERE month = next_month', 'ORDER BY churn_risk DESC LIMIT 8'];
+  sql.forEach((s, i) => { const k = cl((p - 0.28 - i * 0.06) / 0.06); K.text(s.slice(0, Math.floor(k * s.length)), 8, 14 + i * 2.4, 1.3, i === 0 ? P.link : P.mut); });
+  const vals = [0.92, 0.86, 0.81, 0.77, 0.7, 0.64, 0.6, 0.55];
+  vals.forEach((v, i) => { const k = ss(0.55 + i * 0.03, 0.75 + i * 0.03, p); const bh = v * 16 * k; K.box(42 + i * 4, 40 - bh, 3, bh, i < 3 ? P.warn : P.L[3]); });
+  K.line(40, 40.2, 75, 40.2, P.line, 0.2);
+  K.text('churn risk by customer', 42, 43, 1.2, P.mut);
+  K.text('Llama 3.1 8B · Databricks Model Serving', 8, 44, 1.2, P.mut);
+};
+
+// 6. Forecast: weekly actuals, forecast line and band, MLflow gate.
+ART.forecast = (g, K, t) => {
+  const { P } = K, T = 8, p = ph(t, T);
+  const N = 28, base = i => 14 + Math.sin(i / 2.6) * 4 + (i % 7 === 5 ? 3 : 0) + i * 0.15;
+  for (let i = 0; i < N; i++) {
+    const x = 6 + i * 2.3, v = base(i);
+    if (i < 18) { if (p > i * 0.02) K.box(x, 40 - v, 1.6, v, P.L[2]); }
+    else if (p > 0.4) { K.box(x, 40 - v - 2.5, 1.6, 5, P.faint); }
+  }
+  g.strokeStyle = P.acc; g.lineWidth = K.u * 0.35; g.beginPath();
+  for (let i = 17; i < N; i++) { const k = cl((p - 0.4) / 0.3) * (N - 17); if (i - 17 > k) break; const x = (6 + i * 2.3 + 0.8) * K.u, y = (40 - base(i)) * K.u; if (i === 17) g.moveTo(x, y); else g.lineTo(x, y); }
+  g.stroke();
+  K.line(6, 40.2, 72, 40.2, P.line, 0.2);
+  K.text('weekly ticket volume', 6, 5, 1.4, P.mut);
+  K.text('WAPE 5.1%', 74, 5, 2, P.fg, 'right', 600, 'sans');
+  const gate = ['train', 'evaluate', 'promote', 'monitor'];
+  gate.forEach((s, i) => { const on = p > 0.7 + i * 0.06; K.box(6 + i * 17, 43, 15, 4, on ? P.L[3] : P.faint); K.text(on && i === 2 ? 'promote ✓' : s, 13.5 + i * 17, 45, 1.2, on ? '#fff' : P.mut, 'center'); });
+};
+
+// 7. DAG engine: nodes run when their dependencies finish; branches run in parallel.
+ART.dag = (g, K, t) => {
+  const { P } = K, T = 8, p = ph(t, T);
+  const N = { a: [10, 22, 'trigger'], b: [26, 12, 'fetch'], c: [26, 32, 'parse'], d: [42, 8, 'agent: plan'], e: [42, 22, 'agent: act'], f: [42, 36, 'tool: crm'], g: [58, 22, 'merge'], h: [72, 22, 'notify'] };
+  const E = [['a', 'b'], ['a', 'c'], ['b', 'd'], ['b', 'e'], ['c', 'f'], ['d', 'g'], ['e', 'g'], ['f', 'g'], ['g', 'h']];
+  const start = { a: 0, b: 0.12, c: 0.12, d: 0.26, e: 0.26, f: 0.26, g: 0.48, h: 0.62 }, dur = 0.12;
+  E.forEach(([x, y]) => { const A = N[x], B = N[y]; K.line(A[0] + 5, A[1], B[0] - 5, B[1], p > start[y] ? P.acc : P.line, 0.25); });
+  Object.entries(N).forEach(([k, [x, y, n]]) => {
+    const s = start[k], st = p < s ? 0 : p < s + dur ? 1 : 2;
+    K.box(x - 5, y - 2.4, 10, 4.8, st === 0 ? P.soft : st === 1 ? P.faint : P.soft, st === 0 ? P.line : st === 1 ? P.warn : P.acc);
+    K.text(n, x, y, 1.1, st === 2 ? P.acc : P.fg, 'center');
+    if (st === 1) K.dot(x + 4, y - 1.6, 0.8, Math.floor(t * 6) % 2 ? P.warn : P.soft);
+  });
+  K.text('queue', 4, 42, 1.2, P.mut);
+  for (let i = 0; i < 8; i++) K.sq(10 + i * 2.2, 41, 1.8, i < 8 - Math.floor(p * 8) ? P.L[1] : P.L[0]);
+  K.text('parallel · dependency-aware', 74, 44, 1.2, P.mut, 'right');
+};
+
+// 8. MCP: the agent discovers tool servers and calls them; code runs in a sandbox.
+ART.mcp = (g, K, t) => {
+  const { P } = K, T = 7, p = ph(t, T);
+  const c = [26, 24];
+  const srv = [['crm', 8, 8], ['postgres', 44, 8], ['slack', 8, 40], ['s3', 44, 40]];
+  srv.forEach(([n, x, y], i) => {
+    const up = p > 0.05 + i * 0.08;
+    if (up) K.line(c[0], c[1], x + 5, y, P.acc, 0.25, [0.6, 0.6]);
+    K.box(x, y - 3, 10, 6, P.soft, up ? P.acc : P.line);
+    K.text(n, x + 5, y, 1.2, up ? P.fg : P.mut, 'center');
+    const k = (p - 0.4 - i * 0.08) / 0.1; if (k > 0 && k < 1) { const [mx, my] = along(c, [x + 5, y], k); K.dot(mx, my, 1.1, P.L[4]); }
+  });
+  K.box(c[0] - 6, c[1] - 5, 12, 10, P.soft, P.acc); K.sprite(BOT, c[0] - 3.2, c[1] - 4, 0.8, P.fg); K.text('mcp client', c[0], c[1] + 3.6, 1.1, P.acc, 'center');
+  K.box(58, 8, 18, 34, P.faint, P.line); K.text('sandbox', 67, 10.5, 1.2, P.mut, 'center');
+  const code = ['rows = crm.lookup(id)', 'df = to_frame(rows)', 'risk = score(df)', 'slack.post(risk)', '✓ exit 0'];
+  code.forEach((s, i) => { const k = cl((p - 0.55 - i * 0.07) / 0.07); K.text(s.slice(0, Math.floor(k * s.length)), 59.5, 15 + i * 3, 1.1, i === 4 ? P.acc : P.fg); });
+  K.text('Bedrock Inline Agents', 67, 45, 1.1, P.mut, 'center');
+};
+
+// 9. Lifecycle: a calendar of 139 workflows, versions released through an eval gate.
+ART.lifecycle = (g, K, t) => {
+  const { P } = K, T = 9, p = ph(t, T);
+  K.text('workflows in production', 6, 5, 1.4, P.mut);
+  for (let i = 0; i < 140; i++) { const c = Math.floor(i / 7), r = i % 7, on = i < 139 && p > i * 0.004; K.sq(6 + c * 1.8, 8 + r * 1.8, 1.6, on ? P.L[1 + ((i * 7) % 4)] : P.L[0]); }
+  K.text(String(Math.min(139, Math.floor(p / 0.556 * 139))), 6, 28, 4, P.fg, 'left', 600, 'sans');
+  ['v1', 'v2', 'v3'].forEach((v, i) => { const on = p > 0.5 + i * 0.12; K.box(46 + i * 10, 9, 8, 5, P.soft, on ? P.acc : P.line); K.text(v, 50 + i * 10, 11.5, 1.3, on ? P.acc : P.mut, 'center'); if (i < 2) K.line(54 + i * 10, 11.5, 56 + i * 10, 11.5, P.line, 0.2); });
+  K.box(46, 17, 28, 5, P.soft, p > 0.8 ? P.acc : P.line); K.text(p > 0.8 ? 'evals passed → release ✓' : 'eval gate…', 60, 19.5, 1.2, p > 0.8 ? P.acc : P.mut, 'center');
+  K.text('DynamoDB · execution state', 46, 27, 1.1, P.mut);
+  ['run_8f2  done', 'run_8f3  running', 'run_8f4  queued'].forEach((s, i) => { K.box(46, 29 + i * 3.2, 28, 2.6, P.faint); K.text(s, 47, 30.3 + i * 3.2, 1.1, i === 1 ? P.warn : P.fg); });
+  K.text('finance · logistics · insurance', 6, 44, 1.2, P.mut);
+};
+
+// 10. Satellite tiles get captions; image–caption similarity lights the diagonal.
+ART.satellite = (g, K, t) => {
+  const { P } = K, T = 8, p = ph(t, T);
+  const tex = (x, y, kind) => { for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const v = (i * 7 + j * 13 + kind * 5) % 9; const col = kind === 0 ? (v < 4 ? P.L[3] : P.L[2]) : kind === 1 ? (v < 5 ? P.mut : P.line) : (v < 3 ? P.link : P.L[1]); K.box(x + i * 1.2, y + j * 1.2, 1.2, 1.2, col); } };
+  const caps = ['dense housing, narrow roads', 'parks and open land', 'river and bridges'];
+  ['Delhi', 'Mumbai', 'Pune'].forEach((c, i) => { const y = 6 + i * 13; tex(6, y, [1, 0, 2][i]); K.text(c, 6, y + 9, 1.1, P.mut); const k = cl((p - 0.1 - i * 0.12) / 0.15); K.text(caps[i].slice(0, Math.floor(k * caps[i].length)), 15, y + 3.5, 1.2, P.fg); });
+  K.text('image × caption similarity', 50, 5, 1.2, P.mut);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const diag = i === j, on = p > 0.5 + (i + j) * 0.02; K.box(50 + i * 4, 8 + j * 4, 3.6, 3.6, on ? (diag ? P.L[4] : P.L[(i + j) % 2]) : P.L[0]); }
+  K.text('R² +4.1%', 74, 40, 2.6, P.fg, 'right', 600, 'sans');
+  K.text('LLaMA-Adapter V2 · contrastive', 74, 44, 1.1, P.mut, 'right');
+};
+
+// 11. Eurus: personas → one governed core → cited answer / workflow with approval.
+ART.eurus = (g, K, t) => {
+  const { P } = K, T = 9, p = ph(t, T);
+  ['support', 'IT desk', 'HR', 'analyst'].forEach((n, i) => { const y = 8 + i * 9, lit = (i === 1 && p < 0.25) || (i === 0 && p > 0.5 && p < 0.7); K.box(4, y, 12, 6, P.soft, lit ? P.acc : P.line); K.text(n, 10, y + 3, 1.2, P.fg, 'center'); K.line(16, y + 3, 28, 22, P.line, 0.2, [0.6, 0.6]); });
+  K.box(28, 8, 22, 30, P.soft, P.acc); K.text('eurus core', 39, 11, 1.4, P.acc, 'center', 600);
+  ['guardrails', 'hybrid RAG', 'model gateway'].forEach((n, i) => { const lit = Math.floor(ph(t, 3) * 3) === i; K.box(30, 15 + i * 7, 18, 5, lit ? P.faint : P.soft, lit ? P.acc : P.line); K.text(n, 39, 17.5 + i * 7, 1.1, P.fg, 'center'); });
+  K.box(56, 6, 20, 12, P.soft, p < 0.5 ? P.acc : P.line); K.text('cited answer', 66, 9, 1.1, P.mut, 'center');
+  const a = 'reset VPN in settings [1][2]'; K.text(a.slice(0, Math.floor(cl((p - 0.1) / 0.3) * a.length)), 57, 13.5, 1, P.fg);
+  K.box(56, 24, 20, 18, P.soft, p >= 0.5 ? P.acc : P.line); K.text('workflow', 66, 27, 1.1, P.mut, 'center');
+  ['classify', 'route', 'approve', 'ticket'].forEach((n, i) => { const on = p > 0.55 + i * 0.08; K.box(57.5, 29.5 + i * 3, 17, 2.4, on ? (i === 2 && p < 0.8 ? P.warn : P.L[3]) : P.faint); K.text(n, 66, 30.7 + i * 3, 1, on ? '#fff' : P.mut, 'center'); });
+  for (let i = 0; i < 10; i++) K.sq(28 + i * 2.2, 42, 1.8, i < 6 + (p > 0.3) + (p > 0.6) ? P.L[2 + (i % 2)] : P.L[0]);
+  K.text('audit log', 28, 46, 1, P.mut);
+};
+
+// 12. Voice: caller ↔ agent waveform, IVR digits, handoff with a summary.
+ART.voice = (g, K, t) => {
+  const { P } = K, T = 9, p = ph(t, T);
+  K.box(4, 12, 10, 10, P.soft, P.line); K.sprite(['##......', '###.....', '###.....', '.##.....', '..##....', '...##.##', '....####', '.....###'], 5.6, 13.6, 0.85, P.fg); K.text('SIP', 9, 25, 1.1, P.mut, 'center');
+  K.box(66, 12, 10, 10, P.soft, P.acc); K.sprite(BOT, 67.6, 13.6, 0.85, P.acc); K.text('agent', 71, 25, 1.1, P.mut, 'center');
+  for (let i = 0; i < 22; i++) { const hgt = 1 + Math.abs(Math.sin(t * 5 + i * 0.7)) * 6 * (0.4 + 0.6 * Math.abs(Math.sin(i))); K.box(17 + i * 2.2, 17 - hgt / 2, 1.2, hgt, P.L[2 + (i % 3)]); }
+  const lines = [['caller', 'I need to move my booking'], ['agent', 'verified ✓  press 1 to confirm'], ['ivr', 'DTMF 1'], ['agent', 'transferring with summary → human']];
+  lines.forEach(([who, s], i) => { const k = cl((p - 0.1 - i * 0.18) / 0.15); if (k <= 0) return; K.text(who.padEnd(7), 6, 31 + i * 3.2, 1.2, P.mut); K.text(s.slice(0, Math.floor(k * s.length)), 15, 31 + i * 3.2, 1.2, who === 'agent' ? P.acc : P.fg); });
+  K.text('RBAC · step-up auth · idempotency · PII-safe logs', 74, 46, 1, P.mut, 'right');
+};
+
+// 13. Persona RAG: three retrieval channels, rerank, cited answer.
+ART.persona = (g, K, t) => {
+  const { P } = K, T = 7, p = ph(t, T);
+  K.box(4, 20, 12, 6, P.soft, P.acc); K.text('query', 10, 23, 1.2, P.fg, 'center');
+  const ch = [['dense', 10], ['BM25', 23], ['graph', 36]];
+  ch.forEach(([n, y], i) => { const on = p > 0.1 && p < 0.55; K.line(16, 23, 24, y + 3, P.line, 0.2); K.box(24, y, 14, 6, P.soft, on ? P.acc : P.line); K.text(n, 31, y + 3, 1.2, P.fg, 'center'); K.line(38, y + 3, 46, 23, P.line, 0.2); const k = (p - 0.1) / 0.2; if (k > 0 && k < 1) { const [mx, my] = along([16, 23], [24, y + 3], k); K.dot(mx, my, 1, P.L[4]); } });
+  [[33, 38], [36.5, 40.5], [30.5, 41]].forEach(([x, y], i) => K.dot(x, y, 1, P.L[4]));
+  K.box(46, 20, 12, 6, P.soft, p > 0.5 ? P.acc : P.line); K.text('rerank', 52, 23, 1.2, P.fg, 'center');
+  K.line(58, 23, 62, 23, P.line, 0.2);
+  K.box(62, 14, 14, 18, P.soft, p > 0.65 ? P.acc : P.line); K.text('answer', 69, 17, 1.2, P.mut, 'center');
+  if (p > 0.7) { K.text('…per policy', 63.5, 22, 1, P.fg); K.text('[1] [2]', 63.5, 25, 1.1, P.link); }
+  K.text('isolated knowledge scopes · role-aware access', 4, 45, 1.1, P.mut);
+};
+
+
+
+/* Every canvas on the page draws its demo while it is on screen. */
+const live = new Map();
+function attach(canvas, art) { live.set(canvas, { art, vis: false }); io.observe(canvas); }
+const io = new IntersectionObserver(es => es.forEach(e => { const c = live.get(e.target); if (c) c.vis = e.isIntersecting; }), { rootMargin: '80px' });
+function paint(canvas, art, time) {
+  const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const g = canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = MONO.bg; g.fillRect(0, 0, w, h);
+  const gw = Math.min(w, h / 0.625), gh = gw * 0.625;
+  g.save(); g.translate((w - gw) / 2, (h - gh) / 2);
+  try { ART[art](g, kit(g, gw, gh, MONO), time); } catch (err) { console.error(err); }
+  g.restore();
+}
+
+/* ---------- build the page ---------- */
+// Featured case studies in the hero carousel.
+const FEATURED = ['pipeline', 'accuracy', 'dag', 'genie', 'lifecycle'];
+const track = $('track');
+track.innerHTML = FEATURED.map(id => { const c = CASES.find(x => x.id === id); return `<article class="fcard" data-id="${c.id}"><div class="pic"><canvas data-art="${c.id}"></canvas></div><div class="txt"><h3>${esc(c.t)}</h3><p>${emph(c.d.split('. ')[0] + '.')}</p><div class="go"><button class="pill" type="button" data-open="${c.id}">Read more</button><button class="arw sm" type="button" data-open="${c.id}" aria-label="Read more">→</button></div></div></article>`; }).join('');
+const cards = [...track.children];
+const centre = () => { const r = track.getBoundingClientRect(), mid = r.left + r.width / 2; let best = 0, bd = 1e9; cards.forEach((c, i) => { const b = c.getBoundingClientRect(), dd = Math.abs(b.left + b.width / 2 - mid); if (dd < bd) { bd = dd; best = i; } }); cards.forEach((c, i) => c.classList.toggle('on', i === best)); return best; };
+track.addEventListener('scroll', () => requestAnimationFrame(centre), { passive: true });
+const step = dir => { const i = cl(centre() + dir, 0, cards.length - 1); cards[i].scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); };
+$('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1));
+track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+track.tabIndex = 0;
+requestAnimationFrame(() => { cards[1].scrollIntoView({ block: 'nearest', inline: 'center' }); centre(); });
+
+// About: skill boxes.
+$('skills').innerHTML = SKILLS.map(([b, s, w], i) => `<div class="skill rv${w ? ' wide' : ''}" style="transition-delay:${i * 50}ms"><b>${esc(b)}</b><div>${esc(s)}</div></div>`).join('');
+
+// Work timeline.
+$('tl').innerHTML = WORK.map(([y, sm, co, role, to]) => `<a href="#${to}"><span class="yr">${esc(y)}<small>${esc(sm)}</small></span><span class="co">${esc(co)}</span><span class="role">${esc(role)}</span><span class="ic">↗</span></a>`).join('');
+
+// Projects: text on one side, a collage of live demo tiles on the other.
+$('projlist').insertAdjacentHTML('beforeend', PROJECTS.map((p, i) => `<article class="proj${i % 2 ? ' flip' : ''}">
+  <div class="info rv"><h3>${esc(p.t)}</h3><div class="tags">${p.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div><p>${emph(p.d)}</p>
+    <div class="go">${p.link ? `<a class="pill" href="${p.link}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a><a class="arw" href="${p.link}" target="_blank" rel="noopener" aria-label="${esc(p.t)} on GitHub">↗</a>` : `<span class="pill ghost">${esc(p.linkLabel)}</span>`}</div></div>
+  <div class="collage rv"><div class="ptile big"><span class="tag">live demo</span><canvas data-art="${p.art}"></canvas></div><div class="ptile tall"><div class="stat"><b>${esc(p.stat[0])}</b><span>${esc(p.stat[1])}</span></div></div><div class="ptile wide"><span class="tag">stack</span><div class="stat"><span style="font-family:var(--mono);color:var(--fg)">${p.tags.join(' / ')}</span></div></div><div class="ptile sm"><canvas data-art="${p.art}" data-zoom="1"></canvas></div></div>
+</article>`).join(''));
+
+// Case studies grid, with filters.
+const AREAS = ['All', ...new Set(CASES.map(c => c.area))];
+$('filters').innerHTML = AREAS.map((a, i) => `<button type="button" aria-pressed="${i === 0}" data-area="${a}">${a}</button>`).join('');
+const grid = $('agrid');
+grid.innerHTML = CASES.map(c => `<article class="acard rv" data-area="${c.area}"><div class="pic"><canvas data-art="${c.id}"></canvas></div><div class="txt"><span class="meta">${esc(c.meta)}</span><h3>${esc(c.t)}</h3><p>${emph(c.d.split('. ')[0] + '.')}</p><div class="go"><button class="pill" type="button" data-open="${c.id}">Read more</button><button class="arw sm" type="button" data-open="${c.id}" aria-label="Read more about ${esc(c.t)}">→</button></div></div></article>`).join('');
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$('filters').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); [...grid.children].forEach(c => { c.style.display = b.dataset.area === 'All' || c.dataset.area === b.dataset.area ? '' : 'none'; }); });
+
+// Detail view.
+const modal = $('modal'); let lastFocus = null, modalArt = null;
+function openCase(id) {
+  const c = CASES.find(x => x.id === id) || CASES[0];
+  $('mmeta').textContent = c.meta; $('mtitle').textContent = c.t; $('mtext').innerHTML = emph(c.d);
+  $('mtags').innerHTML = c.tags.map(x => `<span>${esc(x)}</span>`).join('');
+  $('mnum').innerHTML = `<b>${esc(c.num[0])}</b><span class="mut">${esc(c.num[1])}</span>`;
+  modalArt = c.id; lastFocus = document.activeElement; modal.classList.add('on'); document.body.style.overflow = 'hidden'; $('mclose').focus();
+}
+function closeCase() { modal.classList.remove('on'); document.body.style.overflow = ''; modalArt = null; if (lastFocus) lastFocus.focus(); }
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) openCase(o.dataset.open); if (e.target === modal || e.target.closest('#mclose')) closeCase(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('on')) closeCase(); });
+
+// Attach every demo canvas.
+document.querySelectorAll('canvas[data-art]').forEach(c => attach(c, c.dataset.art));
+
+// Pixel portrait placeholder in the photo frame: the guide robot, until a real photo goes in.
+{ const c = $('photo'), g = c.getContext('2d'); g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 40, 50);
+  for (let y = 0; y < 50; y += 2) for (let x = 0; x < 40; x += 2) { g.fillStyle = (x * 7 + y * 3) % 13 < 2 ? '#262626' : '#1f1f1f'; g.fillRect(x, y, 1, 1); }
+  const R = ['....######....', '...########...', '..##########..', '..#..####..#..', '..#..####..#..', '..##########..', '...###..###...', '....######....', '......##......', '..##########..', '.############.', '##############', '##############', '##############'];
+  R.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') { g.fillStyle = j > 8 ? '#5c5c5c' : '#d9d9d9'; g.fillRect(13 + i, 18 + j, 1, 1); } })); }
+
+// Header border once you scroll; nav highlights the section in view.
+const hdr = $('hdr'); addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 8), { passive: true });
+const navLinks = [...document.querySelectorAll('nav.main a')];
+const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+['about', 'work', 'projects', 'cases', 'contacts'].forEach(id => sio.observe($(id)));
+
+// Reveal on scroll.
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.rv').forEach(el => rio.observe(el));
+
+/* ---------- live layer ---------- */
+let livePeek = () => null;
+const FINE = matchMedia('(pointer: fine)').matches && !REDUCED;
+// Hero letters: split into spans that rise in.
+document.querySelectorAll('.big').forEach(el => {
+  el.innerHTML = `<span class="ln">${[...el.textContent].map((c, i) => `<span class="ch" style="transition-delay:${120 + i * 45}ms">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</span>`;
+  el.classList.remove('rv');
+  requestAnimationFrame(() => setTimeout(() => el.classList.add('up'), 60));
+});
+// Footer name: one span per letter, so each can lift.
+document.querySelectorAll('.fname span').forEach(s => { s.innerHTML = [...s.textContent].map(c => `<span class="ch">${c.trim() ? esc(c) : '&nbsp;'}</span>`).join(''); });
+
+// Typed status line: what I'm doing, on a loop.
+{
+  const el = $('typed'), words = ['agents that do real work', 'evals that gate every release', 'hybrid + graph RAG', 'voice agents on SIP', 'Eurus, an enterprise AI platform'];
+  let wi = 0, ci = 0, dir = 1, hold = 0;
+  const tick = () => {
+    const w = words[wi];
+    if (REDUCED) { el.innerHTML = `<span class="k">› building </span>${esc(words[0])}`; return; }
+    if (hold > 0) { hold--; } else { ci += dir; if (ci > w.length) { dir = -1; hold = 22; ci = w.length; } else if (ci < 0) { dir = 1; ci = 0; wi = (wi + 1) % words.length; } }
+    el.innerHTML = `<span class="k">› building </span>${esc(w.slice(0, ci))}<span class="caret"></span>`;
+    setTimeout(tick, dir > 0 ? 55 : 28);
+  };
+  tick();
+}
+
+// Live clock: Hyderabad time.
+{
+  const el = $('clock');
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const tick = () => { el.textContent = `Hyderabad ${fmt.format(new Date())} IST`; };
+  tick(); setInterval(tick, 1000);
+}
+
+// Marquee rows: the stack, doubled so the loop is seamless.
+{
+  const A = ['Multi-agent systems', 'MCP', 'Hybrid RAG', 'Graph RAG', 'LangGraph', 'LiveKit', 'Evals', 'Guardrails', 'Azure AI Foundry', 'Bedrock'];
+  const B = ['Python', 'TypeScript', 'Databricks', 'MLflow', 'PyTorch', 'FastAPI', 'NestJS', 'PostgreSQL', 'Neo4j', 'Terraform', 'Docker'];
+  const row = xs => [...xs, ...xs].map(x => `<span>${esc(x)}</span>`).join('');
+  $('marqA').innerHTML = row(A); $('marqB').innerHTML = row(B);
+}
+
+// Count-up numbers when they scroll into view.
+{
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, raw = el.dataset.count, target = parseFloat(raw), dec = (raw.split('.')[1] || '').length, suf = el.dataset.suffix || '';
+    if (REDUCED) { el.textContent = raw + suf; return; }
+    const t0 = performance.now(), dur = 1400;
+    const run = now => { const k = cl((now - t0) / dur), v = target * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec) + suf; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+}
+
+// Rings drift with scroll; orbiting dots get their radius.
+const rings = [...document.querySelectorAll('.ring')];
+rings.forEach((r, i) => { if (i % 2 === 0) { const rad = r.offsetWidth / 2; r.insertAdjacentHTML('beforeend', `<span class="orb" style="--r:${rad}px;--d:${14 + i * 3}s"></span>`); } r.dataset.k = String(((i % 3) - 1) * 0.06 + 0.04); });
+const scrollFx = () => {
+  const y = scrollY;
+  if (!REDUCED) rings.forEach(r => { r.style.transform = `translateY(${(y * parseFloat(r.dataset.k)).toFixed(1)}px)`; });
+  $('prog').style.width = `${(y / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * 100}%`;
+};
+addEventListener('scroll', () => requestAnimationFrame(scrollFx), { passive: true });
+scrollFx();
+
+// Custom cursor, magnetic round buttons and tilting tiles (mouse only).
+if (FINE) {
+  document.body.classList.add('has-cur');
+  const dot = $('cur'), ring = $('curRing');
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px, ${my}px)`; ring.classList.toggle('hot', !!e.target.closest('a, button, .tl a, .acard, .ptile')); }, { passive: true });
+  const follow = () => { rx = lp(rx, mx, 0.18); ry = lp(ry, my, 0.18); ring.style.transform = `translate(${rx}px, ${ry}px)`; requestAnimationFrame(follow); };
+  follow();
+  document.querySelectorAll('.arw').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  document.querySelectorAll('.ptile, .acard, .fcard').forEach(t => {
+    t.classList.add('tilt');
+    t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; t.style.transform = `perspective(800px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`; });
+    t.addEventListener('pointerleave', () => { t.style.transform = ''; });
+  });
+  // Work rows: a live preview of that chapter follows the pointer.
+  const peek = $('peek'), PEEK = { cases: 'pipeline', projects: 'satellite', about: 'lifecycle' };
+  let peekArt = null;
+  document.querySelectorAll('.tl a').forEach(a => {
+    a.addEventListener('pointerenter', () => { peekArt = PEEK[a.getAttribute('href').slice(1)] || null; peek.classList.toggle('on', !!peekArt); });
+    a.addEventListener('pointerleave', () => { peekArt = null; peek.classList.remove('on'); });
+    a.addEventListener('pointermove', e => { peek.style.left = `${e.clientX + 150}px`; peek.style.top = `${e.clientY}px`; });
+  });
+  livePeek = () => peekArt;
+}
+
+// One loop draws whatever is visible.
+const t0 = performance.now();
+function loop(now) {
+  const time = REDUCED ? 4 : (now - t0) / 1000;
+  live.forEach((c, canvas) => { if (c.vis) paint(canvas, c.art, time + (canvas.dataset.zoom ? 2.5 : 0)); });
+  if (modalArt) paint($('mcanvas'), modalArt, time);
+  const pa = livePeek(); if (pa) paint($('peekc'), pa, time);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
