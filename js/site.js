@@ -869,8 +869,16 @@ $('deployForm').addEventListener('submit', e => {
     fromFn((x, y) => robot[y][x]),
     // person: head and shoulders
     fromFn((x, y) => ell(x, y, 12.5, 9, 5.6, 6) ? (y > 11 && Math.abs(x - 12.5) < 3 && y < 13 ? 3 : 7) : (y >= 17 && ell(x, y, 12.5, 30, 11.5, 13) ? 5 : -1)),
-    // briefcase (work experience)
-    fromFn((x, y) => { if (y >= 5 && y <= 9 && x >= 9 && x <= 16) return (y === 5 || x === 9 || x === 16) && !(y === 5 && (x === 9 || x === 16)) ? 5 : -1; if (x < 3 || x > 22 || y < 10 || y > 24) return -1; if ((x === 3 || x === 22) && (y === 10 || y === 24)) return -1; if ((x === 12 || x === 13) && y >= 15 && y <= 17) return 2; return y === 16 ? 3 : 7; }),
+    // briefcase (work experience): a thick handle, two straps, a belt where the lid closes and a bright clasp
+    fromFn((x, y) => {
+      if (y >= 3 && y <= 8 && x >= 8 && x <= 17) return (y <= 4 || x <= 9 || x >= 16) && !(y === 3 && (x === 8 || x === 17)) ? 6 : -1;
+      if (x < 1 || x > 24 || y < 9 || y > 25) return -1;
+      if ((x === 1 || x === 24) && (y === 9 || y === 25)) return -1;
+      if (x >= 11 && x <= 14 && y >= 15 && y <= 19) return x >= 12 && x <= 13 && y >= 16 && y <= 18 ? 9 : 1;
+      if (y === 16 || y === 17) return 2;
+      if (x === 5 || x === 20) return 4;
+      return y < 16 ? 7 : 6;
+    }),
     // speech bubble with three dots
     fromFn((x, y) => { const inBox = x >= 2 && x <= 23 && y >= 5 && y <= 19 && !((x === 2 || x === 23) && (y === 5 || y === 19)); if (inBox) return (y === 12 || y === 13) && [7, 8, 12, 13, 17, 18].includes(x) ? 1 : 7; return y >= 20 && y <= 24 && x >= 6 && x <= 6 + (24 - y) ? 7 : -1; }),
     // check mark inside a ring
