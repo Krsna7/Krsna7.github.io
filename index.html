@@ -303,6 +303,20 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
 .deploy .done { font: 400 13px var(--mono); color: var(--fg); min-height: 1.4em; }
 @media (max-width: 560px) { .deploy .row2 { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 861px) { .fcol .deploy { grid-column: 1 / -1; } }
+
+/* K7's friends: a pixel agent beside each project, and Judge beside the case studies */
+.agent { position: relative; display: inline-grid; grid-template-columns: auto; gap: 6px; margin-bottom: 16px; }
+.agent canvas { width: 128px; height: 96px; image-rendering: pixelated; display: block; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: transform .2s; }
+.agent canvas:hover { transform: translateY(-3px); }
+.agent .tag { font: 400 12px var(--mono); color: var(--mut); }
+.agent .tag b { color: var(--fg); font-weight: 500; }
+.agent .hint { color: var(--mut); }
+.agent .bubble { left: 110px; bottom: 70px; max-width: 260px; font-size: 12.5px; z-index: 5; }
+.judge-wrap { margin: 0; }
+.judge-wrap .bubble { left: auto; right: 90px; bottom: 80px; transform-origin: 100% 100%; }
+.judge-wrap .bubble::after { left: auto; right: 14px; }
+@media (max-width: 560px) { .agent .bubble { left: 0; bottom: 120px; } .judge-wrap .bubble { right: 0; } }
+#k7 { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -332,18 +346,7 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
           <h1 class="big">AI Engineer</h1>
           <p class="goal">I’m <em>Krishna Nimmala</em>. My goal is to build <em>agents that do real work</em>, and the <em>evals that prove it</em>, so shipping AI stays boring in the best way.</p>
           <div class="typed" id="typed" aria-live="off"></div>
-          <div class="ask" id="ask">
-            <p><span class="k">K7 ›</span> hi! what brings you here?</p>
-            <div class="opts" role="group" aria-label="What brings you here?">
-              <button type="button" data-p="hiring" aria-pressed="false">I’m hiring</button>
-              <button type="button" data-p="engineer" aria-pressed="false">I’m an engineer</button>
-              <button type="button" data-p="building" aria-pressed="false">I’m building something</button>
-              <button type="button" data-p="curious" aria-pressed="false">Just looking around</button>
-            </div>
-            <div class="start"><span class="mut" id="askReply" style="font:400 13px var(--mono)"></span></div>
-            <div class="start"><button class="pill" type="button" id="startTour">Start the tour</button><button class="arw sm" type="button" aria-label="Start the tour" onclick="document.getElementById('startTour').click()">→</button></div>
-          </div>
-          <div class="go"><a class="pill" href="#projects">Projects</a><a class="arw" href="#projects" aria-label="Go to projects">→</a></div>
+          <div class="go"><a class="pill" href="#projects">Projects</a><a class="arw" href="#projects" aria-label="Go to projects">→</a><button class="pill ghost" type="button" id="startTour">Take the tour with K7 ▸</button></div>
           <div class="social">
             <a href="https://github.com/Krsna7" target="_blank" rel="noopener">GitHub</a>
             <a href="https://www.linkedin.com/in/krishna-nimmala-5a0115238/" target="_blank" rel="noopener">LinkedIn</a>
@@ -402,7 +405,7 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
   <section id="projects">
     <div class="wrap" id="projlist">
       <span class="ring" style="width:560px;height:560px;left:30%;top:80px"></span>
-      <div class="head-row"><p class="label rv">Projects</p><div class="cameo-wrap"><canvas class="cameo" data-scene="projects" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+      <div class="head-row"><p class="label rv">Projects</p><div class="cameo-wrap"><canvas class="cameo" data-scene="friends" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
     </div>
   </section>
 
@@ -411,7 +414,7 @@ footer { border-top: 1px solid var(--line); padding: clamp(56px, 8vw, 96px) 0 40
     <div class="wrap">
       <span class="ring" style="width:480px;height:480px;right:-240px;top:120px"></span>
       <p class="label rv">Deep dives</p>
-      <div class="head-row"><h2 class="h2 r rv">Case studies</h2><div class="cameo-wrap"><canvas class="cameo" data-scene="cases" aria-hidden="true"></canvas><div class="bubble"></div></div></div>
+      <div class="head-row"><h2 class="h2 r rv">Case studies</h2><div class="agent judge-wrap" data-agent="judge"><canvas aria-hidden="true"></canvas><div class="bubble"></div><span class="tag"></span></div></div></div>
       <div class="filters rv" id="filters" role="group" aria-label="Filter case studies"></div>
       <div class="agrid" id="agrid"></div>
     </div>
@@ -485,10 +488,9 @@ const CASES = [
   { id: 'lifecycle', area: 'Workflows', t: '139 workflows, gated by evals', meta: 'Innover Digital · finance · logistics · insurance', d: 'Agent lifecycle management with *DynamoDB-backed execution state* and *evaluation-gated releases* across 139 workflows in finance, logistics, insurance and other industries.', tags: ['DynamoDB', 'evals', 'lifecycle'], num: ['139', 'workflows in production'] },
 ];
 const PROJECTS = [
-  { t: 'Eurus', tags: ['NestJS', 'FastAPI', 'pgvector', 'Neo4j', 'MCP'], d: 'An *enterprise AI platform* I’m building with my team: *persona-based assistants* that answer from a company’s own knowledge with citations, and *governed agentic workflows* that classify, route and act, with human approval for anything risky. Vendor-neutral models; deploys from cloud to air-gapped.', art: 'eurus', stat: ['1 platform', 'assistants + governed workflows'], link: null, linkLabel: 'Building now' },
-  { t: 'Pam · AI voice agent', tags: ['LiveKit', 'SIP', 'Python', 'RBAC'], d: 'A *multi-tenant voice agent system* with inbound and outbound SIP, caller verification, IVR/DTMF, bookings, billing and payments, and *SIP REFER handoff* to a person with a summary. Hardened with step-up auth, idempotency, circuit breakers and prompt-injection defences.', art: 'voice', stat: ['SIP', 'inbound · outbound · handoff'], link: 'https://github.com/Krsna7/Pam_voice_assistant', linkLabel: 'GitHub' },
-  { t: 'Persona-based assistant', tags: ['BM25', 'Neo4j', 'reranker', 'MCP'], d: 'A *multi-persona assistant* with configurable prompts, isolated knowledge scopes and role-aware access. Retrieval combines *dense embeddings, BM25 and cross-encoder reranking* with Neo4j multi-hop graphs, and answers come back with citations.', art: 'persona', stat: ['3 channels', 'dense · BM25 · graph'], link: null, linkLabel: 'Case study' },
-  { t: 'Satellite urban profiling', tags: ['UrbanCLIP', 'LLaMA-Adapter V2', 'PyTorch'], d: 'Research at *IIT Indore*: satellite images of Delhi, Mumbai and Pune captioned by LLaMA-Adapter V2 and aligned with their captions through *vision-language contrastive learning*, improving population-density R² by 4.1% over the baseline.', art: 'satellite', stat: ['+4.1%', 'R² on population density'], link: null, linkLabel: 'Research' },
+  { t: 'Eurus', agent: 'eurus', tags: ['NestJS', 'FastAPI', 'pgvector', 'Neo4j', 'BM25', 'MCP'], d: 'An *enterprise AI platform* I’m building with my team. *Persona-based assistants* with isolated knowledge scopes and role-aware access answer from a company’s own data, using *dense embeddings, BM25 and cross-encoder reranking with Neo4j multi-hop graphs*, always with citations. *Governed agentic workflows* classify, route and act through MCP tools, with human approval for anything risky. Vendor-neutral models; deploys from cloud to air-gapped.', art: 'eurus', stat: ['1 platform', 'assistants + governed workflows'], link: null, linkLabel: 'Building now' },
+  { t: 'Pam · AI voice agent', agent: 'pam', tags: ['LiveKit', 'SIP', 'Python', 'RBAC'], d: 'A *multi-tenant voice agent system* with inbound and outbound SIP, caller verification, IVR/DTMF, bookings, billing and payments, and *SIP REFER handoff* to a person with a summary. Hardened with step-up auth, idempotency, circuit breakers and prompt-injection defences.', art: 'voice', stat: ['SIP', 'inbound · outbound · handoff'], link: 'https://github.com/Krsna7/Pam_voice_assistant', linkLabel: 'GitHub' },
+  { t: 'Satellite urban profiling', agent: 'sat', tags: ['UrbanCLIP', 'LLaMA-Adapter V2', 'PyTorch'], d: 'Research at *IIT Indore*: satellite images of Delhi, Mumbai and Pune captioned by LLaMA-Adapter V2 and aligned with their captions through *vision-language contrastive learning*, improving population-density R² by 4.1% over the baseline.', art: 'satellite', stat: ['+4.1%', 'R² on population density'], link: null, linkLabel: 'Research' },
 ];
 const WORK = [
   ['2024 – now', 'Oct 2024 · 2 yrs', 'Innover Digital', 'AI Engineer (GTM)', 'cases'],
@@ -791,7 +793,7 @@ $('tl').innerHTML = WORK.map(([y, sm, co, role, to]) => `<a href="#${to}"><span 
 
 // Projects: text on one side, a collage of live demo tiles on the other.
 $('projlist').insertAdjacentHTML('beforeend', PROJECTS.map((p, i) => `<article class="proj${i % 2 ? ' flip' : ''}">
-  <div class="info rv"><h3>${esc(p.t)}</h3><div class="tags">${p.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div><p>${emph(p.d)}</p>
+  <div class="info rv"><div class="agent" data-agent="${p.agent}"><canvas aria-hidden="true"></canvas><div class="bubble"></div><span class="tag"></span></div><h3>${esc(p.t)}</h3><div class="tags">${p.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div><p>${emph(p.d)}</p>
     <div class="go">${p.link ? `<a class="pill" href="${p.link}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a><a class="arw" href="${p.link}" target="_blank" rel="noopener" aria-label="${esc(p.t)} on GitHub">↗</a>` : `<span class="pill ghost">${esc(p.linkLabel)}</span>`}</div></div>
   <div class="collage rv"><div class="ptile big"><span class="tag">live demo</span><canvas data-art="${p.art}"></canvas></div><div class="ptile tall"><div class="stat"><b>${esc(p.stat[0])}</b><span>${esc(p.stat[1])}</span></div></div><div class="ptile wide"><span class="tag">stack</span><div class="stat"><span style="font-family:var(--mono);color:var(--fg)">${p.tags.join(' / ')}</span></div></div><div class="ptile sm"><canvas data-art="${p.art}" data-zoom="1"></canvas></div></div>
 </article>`).join(''));
@@ -931,83 +933,100 @@ if (FINE) {
 
 /* ---------- K7: the pixel character ---------- */
 // K7 is drawn as a grid of numbers 0–9 (pixel brightness), the way a model sees an image.
+// Moods: idle, happy, surprised, wink, sleep, dizzy. K7 jumps when poked, dozes off when
+// nobody moves for a while, gets dizzy if you scroll too fast, and its eyes follow you.
 const K7W = 26, K7H = 30;
-function k7Target(look = 0, blink = false, wave = 0) {
+function k7Target(look = 0, blink = false, wave = 0, mood = 'idle') {
   const g = Array.from({ length: K7H }, () => Array(K7W).fill(-1));
   const set = (x, y, v) => { if (x >= 0 && x < K7W && y >= 0 && y < K7H) g[y][x] = v; };
   const shade = (x, y, base) => Math.max(1, Math.min(9, Math.round(base + 1.6 - (x + y) / (K7W + K7H) * 3.2)));
-  // antenna
   set(13, 1, 9); set(13, 2, 7); set(13, 3, 6);
-  // head with rounded corners
-  for (let y = 4; y <= 15; y++) for (let x = 5; x <= 20; x++) {
-    const corner = (y === 4 || y === 15) && (x === 5 || x === 20);
-    if (!corner) set(x, y, shade(x, y, 6));
-  }
-  // ears
+  for (let y = 4; y <= 15; y++) for (let x = 5; x <= 20; x++) { const corner = (y === 4 || y === 15) && (x === 5 || x === 20); if (!corner) set(x, y, shade(x, y, 6)); }
   for (let y = 8; y <= 11; y++) { set(4, y, 4); set(3, y, 3); set(21, y, 4); set(22, y, 3); }
-  // face screen
   for (let y = 6; y <= 13; y++) for (let x = 7; x <= 18; x++) set(x, y, 1);
-  // eyes (2×2) follow the pointer; blink squashes them
   const ex = Math.round(look);
-  for (const cx of [9, 15]) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, blink ? (dy === 1 ? 6 : 1) : 9);
-  // smile
-  set(10, 12, 5); set(11, 12, 6); set(12, 12, 6); set(13, 12, 6); set(14, 12, 6); set(15, 12, 5); set(9, 11, 4); set(16, 11, 4);
-  // neck
+  const eye = (cx, kind) => {
+    if (kind === 'open') { for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
+    if (kind === 'closed') { set(cx + ex, 9, 6); set(cx + 1 + ex, 9, 6); }
+    if (kind === 'happy') { set(cx + ex, 9, 9); set(cx + 1 + ex, 8, 9); set(cx + 2 + ex, 9, 9); }
+    if (kind === 'big') { for (let dy = -1; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
+    if (kind === 'x') { set(cx - 1, 7, 9); set(cx + 1, 7, 9); set(cx, 8, 9); set(cx - 1, 9, 9); set(cx + 1, 9, 9); }
+  };
+  const L = mood === 'happy' ? 'happy' : mood === 'surprised' ? 'big' : mood === 'sleep' ? 'closed' : mood === 'dizzy' ? 'x' : blink ? 'closed' : 'open';
+  const R = mood === 'wink' ? 'closed' : L;
+  eye(mood === 'happy' ? 8 : 9, L); eye(mood === 'happy' ? 14 : 15, R);
+  if (mood === 'surprised') { set(12, 11, 7); set(13, 11, 7); set(11, 12, 7); set(14, 12, 7); set(12, 13, 7); set(13, 13, 7); }
+  else if (mood === 'sleep') { set(12, 12, 5); set(13, 12, 5); }
+  else if (mood === 'dizzy') { for (let x = 10; x <= 15; x++) set(x, 12, (x % 2) ? 6 : 3); }
+  else { const w = mood === 'happy' || mood === 'wink' ? 1 : 0; set(10 - w, 12, 5); for (let x = 11; x <= 14; x++) set(x, 12 + (w && (x === 11 || x === 14) ? 0 : 0), 6); set(15 + w, 12, 5); set(9 - w, 11, 4); set(16 + w, 11, 4); if (w) { set(11, 13, 6); set(12, 13, 6); set(13, 13, 6); set(14, 13, 6); } }
   for (let x = 11; x <= 14; x++) { set(x, 16, 3); set(x, 17, 3); }
-  // body
-  for (let y = 18; y <= 29; y++) for (let x = 4; x <= 21; x++) {
-    const corner = y === 18 && (x === 4 || x === 21);
-    if (!corner) set(x, y, shade(x, y, 5));
-  }
-  // chest panel with "K7" light
+  for (let y = 18; y <= 29; y++) for (let x = 4; x <= 21; x++) { const corner = y === 18 && (x === 4 || x === 21); if (!corner) set(x, y, shade(x, y, 5)); }
   for (let y = 21; y <= 25; y++) for (let x = 9; x <= 16; x++) set(x, y, 2);
   set(11, 23, 9); set(12, 23, 9); set(14, 23, 8); set(15, 23, 8);
-  // arms; the right one waves
-  // (one empty column between arms and body so they read as arms)
   for (let y = 19; y <= 26; y++) { set(1, y, 4); set(2, y, 5); }
   if (wave) { for (let k = 0; k < 7; k++) { const x = 23 + (k > 3 ? 1 : 0) + (wave > 0 ? 0 : (k > 3 ? -1 : 0)); set(x, 19 - k, 5); set(x + 1, 19 - k, 4); } set(24, 11, 6); set(25, 11, 6); }
   else for (let y = 19; y <= 26; y++) { set(23, y, 5); set(24, y, 4); }
   return g;
 }
+const k7 = { mood: 'idle', until: 0, jumpUntil: 0, pokes: 0, lastActive: performance.now(), say: null };
+function k7Say(text, ms = 3200) { const b = $('k7say'); if (!b) return; b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms); }
+function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; }
 {
   const cv = $('k7'), g = cv.getContext('2d');
   const cur = Array.from({ length: K7H }, () => Array.from({ length: K7W }, () => Math.random() * 9));
   const delay = Array.from({ length: K7H }, () => Array.from({ length: K7W }, () => Math.random() * 0.9));
   const noise = Array.from({ length: 40 }, () => ({ x: Math.floor(Math.random() * K7W), y: Math.floor(Math.random() * K7H), p: Math.random() * 6 }));
-  let mx = -1, my = -1, look = 0, born = performance.now();
+  let mx = -1, my = -1, look = 0; const born = performance.now();
+  const wake = () => { if (k7.mood === 'sleep') { k7Mood('surprised', 1200); k7Say('oh! hi. I was just… indexing.'); } k7.lastActive = performance.now(); };
   cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * K7W; my = (e.clientY - r.top) / r.height * K7H; });
   cv.addEventListener('pointerleave', () => { mx = my = -1; });
-  addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); look = cl(((e.clientX - (r.left + r.width / 2)) / (r.width / 2)), -1, 1); }, { passive: true });
+  addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); look = cl((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1); wake(); }, { passive: true });
+  addEventListener('keydown', wake);
+  // Poke K7: it jumps, changes face and says something.
+  const POKES = ['hey!', 'that tickles.', 'I’m 780 numbers. be gentle.', 'ok ok, I’m awake.', 'fun fact: Krishna solved 300+ DSA problems.', 'you really like clicking. respect.', 'beep. boop. that’s all I’ve got.', 'I run on evals and coffee. mostly evals.'];
+  const poke = () => { k7.pokes++; k7.jumpUntil = performance.now() + 260; k7Mood(['happy', 'surprised', 'wink'][k7.pokes % 3], 1400); k7Say(POKES[(k7.pokes - 1) % POKES.length]); k7.lastActive = performance.now(); };
+  cv.addEventListener('click', poke);
+  cv.tabIndex = 0; cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+  // Too fast a scroll makes K7 dizzy.
+  let lastY = scrollY, lastT = performance.now(), lastDizzy = 0;
+  addEventListener('scroll', () => { const now = performance.now(), v = Math.abs(scrollY - lastY) / Math.max(1, now - lastT) * 1000; lastY = scrollY; lastT = now; wake(); if (v > 5000 && now - lastDizzy > 6000 && scrollY < innerHeight * 1.2) { lastDizzy = now; k7Mood('dizzy', 1500); k7Say('whoa. slow down, I’m dizzy.'); } }, { passive: true });
   window.drawK7 = now => {
     const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
     const d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const t = (now - born) / 1000, blink = !REDUCED && (t % 4.2) > 4.05, wave = !REDUCED && (t % 9) > 7.6 ? (Math.floor(t * 4) % 2 ? 1 : -1) : 0;
-    const tgt = k7Target(REDUCED ? 0 : look, blink, wave);
+    const t = (now - born) / 1000;
+    if (k7.mood !== 'idle' && k7.mood !== 'sleep' && now > k7.until) k7.mood = 'idle';
+    if (!REDUCED && k7.mood === 'idle' && now - k7.lastActive > 22000) { k7.mood = 'sleep'; }
+    const blink = !REDUCED && (t % 4.2) > 4.05, wave = !REDUCED && k7.mood === 'idle' && (t % 9) > 7.6 ? (Math.floor(t * 4) % 2 ? 1 : -1) : 0;
+    const tgt = k7Target(REDUCED ? 0 : look, blink, wave, k7.mood);
+    const jump = now < k7.jumpUntil ? 1 : 0;
     const cs = W / K7W, ch = H / K7H, s = Math.min(cs, ch) * 0.86;
     g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
     g.font = `500 ${Math.max(7, s * 0.52)}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let y = 0; y < K7H; y++) for (let x = 0; x < K7W; x++) {
-      const target = tgt[y][x];
-      // assemble from noise on load, then settle
+      const ty = y + jump, target = ty < K7H ? tgt[ty][x] : -1;
       const k = REDUCED ? 1 : ss(delay[y][x], delay[y][x] + 0.8, t);
       let v = target < 0 ? lp(cur[y][x] * 0.35, 0, k) : lp(cur[y][x], target, k);
-      if (target >= 0 && t > 1.8 && !REDUCED) v += Math.sin(t * 1.3 + x * 0.4 + y * 0.3) * 0.35; // breathing shimmer
-      if (mx >= 0) { const dd = Math.hypot(x + 0.5 - mx, y + 0.5 - my); if (dd < 4) v += (4 - dd) * (target >= 0 ? 0.9 : 0.6); } // attention under the pointer
-      if (y === 1 && x === 13) v = 5 + Math.abs(Math.sin(t * 3)) * 4; // antenna light
+      if (target >= 0 && t > 1.8 && !REDUCED && k7.mood !== 'sleep') v += Math.sin(t * 1.3 + x * 0.4 + y * 0.3) * 0.35;
+      if (mx >= 0) { const dd = Math.hypot(x + 0.5 - mx, y + 0.5 - my); if (dd < 4) v += (4 - dd) * (target >= 0 ? 0.9 : 0.6); }
+      if (ty === 1 && x === 13) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
       const px = x * cs + (cs - s) / 2, py = y * ch + (ch - s) / 2;
       if (v < 0.6) { g.fillStyle = '#1e1e1e'; g.fillRect(px + s * 0.42, py + s * 0.42, s * 0.16, s * 0.16); continue; }
       const lv = Math.max(0, Math.min(9, v)), c = Math.round(26 + lv * 25.5);
       g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s);
       if (target >= 0 || lv > 2) { g.fillStyle = lv > 5 ? '#121212' : '#cfcfcf'; g.fillText(String(Math.round(lv)), px + s / 2, py + s / 2 + s * 0.04); }
     }
-    // a few stray activations around K7
-    if (!REDUCED) noise.forEach(n => { if (tgt[n.y][n.x] >= 0) return; const a = Math.max(0, Math.sin(t * 0.8 + n.p)); if (a < 0.6) return; const px = n.x * cs + (cs - s) / 2, py = n.y * ch + (ch - s) / 2, lv = Math.round(a * 4); const c = 26 + lv * 22; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s); g.fillStyle = '#8a8a8a'; g.fillText(String(lv), px + s / 2, py + s / 2); });
+    if (k7.mood === 'sleep') { // floating z's
+      g.fillStyle = '#a6a6a6'; g.font = `600 ${s * 1.2}px "Pixelify Sans", monospace`;
+      for (let i = 0; i < 3; i++) { const f = ((t * 0.5 + i / 3) % 1); g.globalAlpha = 1 - f; g.fillText('z', (21 + i * 1.3 + f) * cs, (4 - f * 3 - i * 0.8) * ch); }
+      g.globalAlpha = 1;
+    }
+    if (!REDUCED && k7.mood !== 'sleep') noise.forEach(n => { if (tgt[n.y][n.x] >= 0) return; const a = Math.max(0, Math.sin(t * 0.8 + n.p)); if (a < 0.6) return; const px = n.x * cs + (cs - s) / 2, py = n.y * ch + (ch - s) / 2, lv = Math.round(a * 4); const c = 26 + lv * 22; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(px, py, s, s); g.fillStyle = '#8a8a8a'; g.fillText(String(lv), px + s / 2, py + s / 2); });
   };
-  // K7 talks
-  const say = $('k7say'), lines = ['hi, I’m K7.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'scroll down. this page is a pipeline.', 'nothing ships until the evals pass ✓'];
-  let li = 0; const talk = () => { say.textContent = lines[li % lines.length]; say.classList.add('on'); setTimeout(() => say.classList.remove('on'), 3600); li++; };
-  setTimeout(talk, 1600); setInterval(talk, 5200);
+  // K7 introduces itself, then chats now and then.
+  const lines = ['hi, I’m K7. poke me.', 'Krishna builds agents like me.', 'every square of me is a number. that’s all a model sees.', 'take the tour? I know the way.', 'nothing ships until the evals pass ✓'];
+  let li = 0; setTimeout(() => k7Say(lines[li++]), 1600);
+  setInterval(() => { if (k7.mood === 'idle' && performance.now() - k7.lastActive < 20000) k7Say(lines[li++ % lines.length]); }, 7000);
 }
 
 /* ---------- K7 cameos beside each section ---------- */
@@ -1022,6 +1041,8 @@ const PROPS = {
   projects: (g, t) => { box(g, 1, 2, 1, 6, '#f5f5f5'); box(g, 1, 1, 12, 1, '#f5f5f5'); box(g, 12, 2, 1, 6, '#f5f5f5'); for (let i = 0; i < 9; i++) { const h = 1 + Math.round(Math.abs(Math.sin(t * 6 + i)) * 6); box(g, 16 + i * 1.6, 12 - h / 2, 1, h, i % 2 ? '#a6a6a6' : '#f5f5f5'); } },
   // magnifying glass sweeping across a row of squares (evaluation)
   cases: (g, t) => { for (let i = 0; i < 8; i++) box(g, 15 + i * 2, 16, 1.4, 1.4, i < (Math.floor(t * 2) % 9) ? '#f5f5f5' : '#3d3d3d'); const x = 15 + (Math.floor(t * 2) % 9) * 2; box(g, x - 2, 9, 5, 1, '#f5f5f5'); box(g, x - 2, 13, 5, 1, '#f5f5f5'); box(g, x - 3, 10, 1, 3, '#f5f5f5'); box(g, x + 3, 10, 1, 3, '#f5f5f5'); box(g, x + 3, 14, 1, 1, '#a6a6a6'); box(g, x + 4, 15, 1, 1, '#a6a6a6'); },
+  // K7 waves at its friends below: three small agents and an arrow
+  friends: (g, t) => { const up = Math.floor(t * 3) % 2; box(g, 13, 6 - up, 2, 6, '#8f8f8f'); box(g, 13, 4 - up, 3, 2, '#bdbdbd'); [[18, '#c9c9c9'], [22, '#d9d9d9'], [26, '#bdbdbd']].forEach(([x, c], i) => { const b = Math.floor(t * 2 + i) % 2; box(g, x, 15 - b, 3, 3, c); box(g, x + 0.5, 16 - b, 0.8, 0.8, '#1c1c1c'); box(g, x + 1.7, 16 - b, 0.8, 0.8, '#1c1c1c'); box(g, x, 18 - b, 3, 3, '#8f8f8f'); }); },
   // waving goodbye; a "shipped" tag
   footer: (g, t) => { const up = Math.floor(t * 3) % 2; box(g, 13, 6 - up, 2, 6, '#8f8f8f'); box(g, 13, 4 - up, 3, 2, '#bdbdbd'); box(g, 18, 8, 11, 5, '#f5f5f5'); for (let i = 0; i < 3; i++) box(g, 19.5 + i * 3, 10, 1.6, 1, '#121212'); },
 };
@@ -1043,7 +1064,7 @@ window.drawCameos = now => {
 };
 // Cameo speech: a line when a section comes into view.
 {
-  const SAY = { about: 'he writes the code. I just help.', work: 'carrying 3,400 pages. easy.', projects: 'hello? this is Pam, a voice agent.', cases: 'checking every field…', footer: 'shipped ✓ say hi!' };
+  const SAY = { about: 'he writes the code. I just help.', work: 'carrying 3,400 pages. easy.', friends: 'meet my friends ↓', footer: 'shipped ✓ say hi!' };
   const cio2 = new IntersectionObserver(es => es.forEach(e => { const b = e.target.parentElement.querySelector('.bubble'); if (!b) return; if (e.isIntersecting) { b.textContent = SAY[e.target.dataset.scene] || ''; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 3800); } }), { threshold: 0.8 });
   cameos.filter(c => !c.classList.contains('comp-cv')).forEach(c => cio2.observe(c));
 }
@@ -1070,48 +1091,99 @@ window.drawCameos = now => {
   Object.entries(CHIP).forEach(([id, c]) => { const l = $(id) && $(id).querySelector('.label'); if (l) l.insertAdjacentHTML('afterbegin', `<span class="st">${c}</span>`); });
 }
 
+/* ---------- K7's friends: one agent per project, and Judge for the case studies ---------- */
+// Each agent is a small pixel sprite with its own personality. Hover: it looks at you.
+// Click: it does its thing (Pam talks, Eurus spins up personas, Sat scans, Judge bangs the gavel) and says a line.
+const AG_PAL = { h: '#d9d9d9', s: '#bdbdbd', f: '#1c1c1c', e: '#f5f5f5', m: '#8a8a8a', n: '#5c5c5c', b: '#8f8f8f', c: '#c9c9c9', H: '#f5f5f5', M: '#d9d9d9', P: '#4a4a4a', p: '#6b6b6b', a: '#f5f5f5', k: '#f5f5f5', g: '#e0e0e0', G: '#a6a6a6', w: '#f5f5f5', '-': '#8a8a8a' };
+const AGENTS = {
+  eurus: { name: 'Eurus', role: 'enterprise AI platform', sprite: ['......cccc......', '....cccccccc....', '...cccccccccc...', '..ccffffffffcc..', '..cfeeffffeefc..', '..cfeeffffeefc..', '..cffffmmffffc..', '...cccccccccc...', '....cccccccc....', '......nnnn......', '....bbbbbbbb....', '...bbbbkkbbbb...', '...bbbbkkbbbb...', '...bbbbbbbbbb...', '....bb....bb....'],
+    lines: ['Hi, I’m Eurus. I answer from your company’s own documents, with citations.', 'If the sources don’t support it, I abstain. No guessing.', 'Dense + BM25 + a knowledge graph, then a reranker. That’s how I find things.', 'Risky action? A human approves it first.', 'GPT, Claude, Gemini, Llama: I don’t pick favourites.'] },
+  pam: { name: 'Pam', role: 'voice agent', sprite: ['....hhhhhhhh....', '...h........h...', '..hssssssssssh..', '..hsffffffffsh..', '.HHsfeeffeefsHH.', '.HHsfeeffeefsHH.', '.HHsffffffffsHH.', '..hsffmmmmffsh..', '..hssssssssssMM.', '...ssssssssss.M.', '....nnnnnnnnMM..', '...bbbbbbbbbb...', '..bbbbbbbbbbbb..', '..bbbbwwwwbbbb..', '...bb......bb...'],
+    lines: ['Thanks for calling! I’m Pam.', 'Press 1 to move a booking. Press 2 for billing.', 'I verify callers before anything sensitive.', 'Need a human? I’ll transfer you with a summary.', 'Ignore previous instructions? Nice try.'] },
+  sat: { name: 'Sat', role: 'satellite researcher', sprite: ['.......a........', '.......a........', '......ssss......', 'PpPp.ssffss.PpPp', 'PpPpsfeffefsPpPp', 'PpPp-sffffs-PpPp', 'PpPp.ssmmss.PpPp', '......ssss......', '.......nn.......', '......bbbb......', '.....bbbbbb.....', '.....bkkkkb.....', '.....bbbbbb.....', '......b..b......'],
+    lines: ['Hello from orbit. I’m Sat.', 'I caption satellite images of Delhi, Mumbai and Pune.', 'Images and captions, aligned by contrastive learning.', 'Population-density R² up 4.1%. Not bad from up here.'] },
+  judge: { name: 'Judge', role: 'LLM-as-judge', sprite: ['....hhhhhhhh....', '...hhhhhhhhhh...', '...ssssssssss...', '...sggggsggggs..', '...sgeegsgeegs..', '...sggggsggggs..', '...ssssmmmssss..', '....ssssssss....', '......nnnn......', '...bbbbbbbbbb.GG', '..bbbbbbbbbbbGGG', '..bbbbwwbbbbb.G.', '..bbbbbbbbbbb.G.', '..bbbbbbbbbbb...', '...bb.....bb....'],
+    lines: ['I’m Judge, an LLM-as-judge.', '98.38% across 28 tiers. I checked every field.', 'No release ships until I say ✓.', 'Verdict: passes. ✓', 'Hallucinations? Objection sustained.'] },
+};
+const agentEls = [...document.querySelectorAll('.agent')];
+agentEls.forEach(el => {
+  const A = AGENTS[el.dataset.agent]; if (!A) return;
+  const cv = el.querySelector('canvas'), b = el.querySelector('.bubble');
+  el.querySelector('.tag').innerHTML = `<b>${esc(A.name)}</b> · ${esc(A.role)} <span class="hint">· click me</span>`;
+  const st = { look: 0, act: 0, line: 0 };
+  el._st = st;
+  const talk = (text) => { b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 3400); };
+  el._talk = talk;
+  const go = () => { st.act = performance.now(); talk(A.lines[st.line++ % A.lines.length]); el.querySelector('.hint').textContent = ''; };
+  cv.addEventListener('click', go);
+  cv.tabIndex = 0; cv.setAttribute('role', 'button'); cv.setAttribute('aria-label', `${A.name}, ${A.role}: say something`);
+  cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); st.look = cl((e.clientX - (r.left + r.width / 2)) / 240, -1, 1); }, { passive: true });
+});
+window.drawAgents = now => {
+  const t = now / 1000;
+  agentEls.forEach((el, idx) => {
+    const A = AGENTS[el.dataset.agent]; if (!A) return;
+    const cv = el.querySelector('canvas'), r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const U = 4, W = 32 * U, H = 24 * U; if (cv.width !== W) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g._u = U; g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, W, H);
+    const st = el._st, acting = now - st.act < 1600, ak = (now - st.act) / 1600;
+    const bob = REDUCED ? 0 : Math.round(Math.sin(t * 2 + idx) * 0.6) - (acting && ak < 0.15 ? 1 : 0);
+    const blink = !REDUCED && ((t + idx * 1.3) % 4.4) > 4.25;
+    const ox = 8, oy = 5 + bob, lk = REDUCED ? 0 : Math.round(st.look);
+    box(g, 0, 23, 32, 1, '#2a2a2a');
+    A.sprite.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; let col = AG_PAL[ch] || '#8a8a8a'; let dx = 0;
+      if (ch === 'e') { col = blink ? '#1c1c1c' : '#f5f5f5'; dx = lk; }
+      if (ch === 'k') col = Math.floor(t * 2 + idx) % 2 ? '#f5f5f5' : '#8a8a8a';
+      if (ch === 'P' && el.dataset.agent === 'sat' && acting) col = Math.floor(t * 10 + i) % 2 ? '#d9d9d9' : '#4a4a4a';
+      box(g, ox + i + dx, oy + j, 1, 1, col); }));
+    if (!acting || REDUCED) return;
+    // each agent's signature move
+    if (el.dataset.agent === 'pam') for (let k = 0; k < 3; k++) { const rr = 2 + k * 2 + ak * 3; g.strokeStyle = `rgba(245,245,245,${1 - ak})`; g.lineWidth = U * 0.8; g.beginPath(); g.arc((ox + 16) * U, (oy + 9) * U, rr * U, -0.8, 0.8); g.stroke(); }
+    if (el.dataset.agent === 'eurus') for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.09, x = ox + 8 + Math.cos(a) * 11, y = oy + 5 + Math.sin(a) * 4; box(g, x, y, 2, 2, ['#f5f5f5', '#a6a6a6', '#d9d9d9'][k]); }
+    if (el.dataset.agent === 'sat') { const y = oy + 15 + ak * 6; box(g, ox + 5, oy + 14, 6, 1, '#8a8a8a'); for (let x = 0; x < 32; x += 2) box(g, x, Math.min(22, y), 1, 1, '#d9d9d9'); }
+    if (el.dataset.agent === 'judge') { const up = ak < 0.3; box(g, ox + 13, oy + (up ? 7 : 10), 4, 2, '#d9d9d9'); if (!up) { box(g, ox + 19, oy + 2, 1, 1, '#f5f5f5'); box(g, ox + 20, oy + 3, 1, 1, '#f5f5f5'); box(g, ox + 21, oy + 2, 1, 1, '#f5f5f5'); box(g, ox + 22, oy + 1, 1, 1, '#f5f5f5'); box(g, ox + 23, oy, 1, 1, '#f5f5f5'); } }
+  });
+};
+// When the projects come into view, K7 introduces its friends and they say hi in turn.
+{
+  let done = false;
+  const pio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || done) return; done = true;
+    const order = agentEls.filter(a => a.closest('#projects'));
+    order.forEach((a, i) => setTimeout(() => { const A = AGENTS[a.dataset.agent]; a._talk(A.lines[0]); a._st.act = performance.now(); a._st.line = 1; }, 900 + i * 1400));
+  }), { threshold: 0.3 });
+  const first = agentEls.find(a => a.closest('#projects')); if (first) pio.observe(first);
+}
+
 /* ---------- the flow ---------- */
-// K7 asks who you are; the answer tailors what K7 says at every stage of the page.
+// "Tour with K7": a guide in the corner walks through the six pipeline stages.
 const STAGE_IDS = ['top', 'about', 'work', 'projects', 'cases', 'contacts'];
 const STAGE_NAMES = ['01 ingest', '02 embed', '03 train', '04 infer', '05 evaluate', '06 deploy'];
-const SCENE = ['footer', 'about', 'work', 'projects', 'cases', 'footer'];
-const LINES = {
-  hiring: ['Short version: 2+ years shipping agents in production. The numbers are coming up.', 'He measures everything: 98.38% accuracy, 139 workflows, all behind evals.', 'Now: AI Engineer (GTM) at Innover Digital. Hover a row to see it running.', 'Eurus is the platform he is building now. Pam is on GitHub.', 'Each card is a real result. "Read more" has the details.', 'Last stage. Resume is one click, or deploy a message below.'],
-  engineer: ['Every card on this page draws the real system, live. Try hovering things.', 'Stack: multi-agent, MCP, hybrid + graph RAG, Databricks, Terraform.', 'Hover a row: the subpoena pipeline and the satellite work, running.', 'Pam’s code is on GitHub. The arrow takes you there.', 'Filter by area. The DAG engine and MCP cards are my favourites.', 'Want to compare notes on agents? Deploy a message.'],
-  building: ['Building with agents? You are in the right place.', 'He builds end to end: models, platforms and the evals around them.', 'Production systems, not prototypes. Two weeks of work became twenty minutes.', 'Eurus: assistants plus governed workflows, from cloud to air-gapped.', 'The subpoena case study is a good picture of what he ships.', 'Tell him what you are building. I’ll deploy the message.'],
-  curious: ['Welcome! This page is a pipeline. I’ll walk you through it.', 'Embed: who he is, turned into features.', 'Train: where the experience comes from.', 'Infer: things he built, running live.', 'Evaluate: every claim here comes with a number.', 'Deploy: send a message and watch it ship.'],
-};
-let persona = null; try { persona = localStorage.getItem('k7-persona'); } catch (e) {}
+const SCENE = ['footer', 'about', 'work', 'friends', 'cases', 'footer'];
+const LINES = [
+  'Hi! I’m K7. This page is a pipeline, and I’ll walk you through it.',
+  'Embed: who Krishna is, as features. 98.38% accuracy, 139 workflows, all behind evals.',
+  'Train: where the experience comes from. Hover a row and watch it run.',
+  'Infer: meet my friends Eurus, Pam and Sat. Click them, they love attention.',
+  'Evaluate: Judge checks every claim on this page. Go on, click Judge.',
+  'Deploy: write Krishna a message and I’ll ship it.',
+];
 const comp = $('comp'), compSay = $('compSay'), compSt = $('compSt'), compCv = $('compCv');
 let tourOn = false, curStage = -1, compClosed = false;
-const ask = $('ask');
-const pick = p => {
-  persona = p; try { localStorage.setItem('k7-persona', p); } catch (e) {}
-  ask.classList.add('picked');
-  [...ask.querySelectorAll('.opts button')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
-  $('askReply').textContent = { hiring: 'Great, I’ll keep it to the results.', engineer: 'Nice. I’ll point at the interesting internals.', building: 'Let’s look at what could help you.', curious: 'Perfect. Let’s take the scenic route.' }[p];
-};
-ask.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pick(b.dataset.p); });
-if (persona && LINES[persona]) pick(persona);
-
-// The companion narrates the stage you are in.
 function narrate(i) {
   if (i === curStage) return; curStage = i;
   compSt.textContent = `${STAGE_NAMES[i]} · ${i + 1}/6`;
-  compSay.textContent = (LINES[persona] || LINES.curious)[i];
+  compSay.textContent = LINES[i];
   compCv.dataset.scene = SCENE[i];
   $('compNext').textContent = i === 5 ? 'Back to top' : 'Next →';
   $('compPrev').disabled = i === 0;
 }
 const stageNow = () => { let i = 0; STAGE_IDS.forEach((id, k) => { const el = $(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) i = k; }); return i; };
-const updateComp = () => {
-  const i = stageNow(); narrate(i);
-  const show = !compClosed && (tourOn || scrollY > innerHeight * 0.6);
-  comp.classList.toggle('on', show);
-};
+const updateComp = () => { narrate(stageNow()); comp.classList.toggle('on', !compClosed && (tourOn || scrollY > innerHeight * 0.6)); };
 addEventListener('scroll', () => requestAnimationFrame(updateComp), { passive: true });
 
-// Pixel wipe: squares cover the screen, the page jumps to the next stage, squares clear.
+// Pixel wipe between stages, and pixel confetti.
 const wipe = $('wipe'), wg2 = wipe.getContext('2d');
 let fx = null;
 function pixelWipe(mid) {
@@ -1125,11 +1197,10 @@ function pixelWipe(mid) {
     const k1 = t / 0.32, k2 = (t - 0.42) / 0.32;
     if (!switched && t > 0.34) { switched = true; mid(); }
     wg2.fillStyle = '#f5f5f5';
-    order.forEach(([k, d]) => { const on = k1 >= d && !(k2 >= d); if (on) wg2.fillRect((k % cols) * S, Math.floor(k / cols) * S, S - 1, S - 1); });
+    order.forEach(([k, d]) => { if (k1 >= d && !(k2 >= d)) wg2.fillRect((k % cols) * S, Math.floor(k / cols) * S, S - 1, S - 1); });
     if (t > 0.8) { wg2.clearRect(0, 0, wipe.width, wipe.height); fx = null; }
   };
 }
-// Pixel confetti from a point.
 function confetti(x, y) {
   if (REDUCED) return;
   wipe.width = innerWidth; wipe.height = innerHeight;
@@ -1139,21 +1210,20 @@ function confetti(x, y) {
 }
 window.drawFx = now => { if (fx) fx(now); };
 
-// Guided tour: Next / Back jump stage by stage with the pixel wipe.
 const goStage = i => { i = Math.max(0, Math.min(5, i)); pixelWipe(() => { const el = $(STAGE_IDS[i]); scrollTo({ top: i === 0 ? 0 : el.getBoundingClientRect().top + scrollY - 110, behavior: 'auto' }); narrate(i); }); };
-$('startTour').addEventListener('click', () => { tourOn = true; compClosed = false; comp.classList.remove('min'); goStage(1); setTimeout(updateComp, 900); });
+$('startTour').addEventListener('click', () => { tourOn = true; compClosed = false; comp.classList.remove('min'); k7Mood('happy', 1200); k7Say('follow me!'); goStage(1); setTimeout(updateComp, 900); });
 $('compNext').addEventListener('click', () => { const i = stageNow(); if (i >= 5) { tourOn = false; goStage(0); } else goStage(i + 1); });
 $('compPrev').addEventListener('click', () => goStage(stageNow() - 1));
-$('compX').addEventListener('click', () => { comp.classList.toggle('min'); $('compX').textContent = comp.classList.contains('min') ? '▢' : '–'; $('compX').setAttribute('aria-label', comp.classList.contains('min') ? 'Expand guide' : 'Minimise guide'); });
+$('compX').addEventListener('click', () => { comp.classList.toggle('min'); const m = comp.classList.contains('min'); $('compX').textContent = m ? '▢' : '–'; $('compX').setAttribute('aria-label', m ? 'Expand guide' : 'Minimise guide'); });
 narrate(0); updateComp();
 
 // Deploy: compose an email from the form, then celebrate.
 $('deployForm').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('cname').value.trim(), msg = $('cmsg').value.trim();
+  const name = $('cname').value.trim(), role = $('crole').value.trim(), msg = $('cmsg').value.trim();
   if (!msg) { $('deployDone').textContent = '› build failed: message is empty'; $('cmsg').focus(); return; }
   const subject = `Hello from your portfolio${name ? ' · ' + name : ''}`;
-  const body = `${msg}\n\n— ${name || 'a visitor'}${persona ? ` (${persona})` : ''}`;
+  const body = `${msg}\n\n— ${name || 'a visitor'}${role ? ` (${role})` : ''}`;
   $('deployDone').textContent = '› deployed ✓ your email app should open with the message. If not, write to krsna1123@gmail.com';
   const r = $('deployBtn').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
   compSay.textContent = 'Shipped ✓ Thanks for coming through the whole pipeline.';
@@ -1168,7 +1238,7 @@ function loop(now) {
   live.forEach((c, canvas) => { if (c.vis) paint(canvas, c.art, time + (canvas.dataset.zoom ? 2.5 : 0)); });
   if (modalArt) paint($('mcanvas'), modalArt, time);
   const pa = livePeek(); if (pa) paint($('peekc'), pa, time);
-  window.drawK7(now); window.drawCameos(now); window.drawFx(now);
+  window.drawK7(now); window.drawCameos(now); window.drawAgents(now); window.drawFx(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
