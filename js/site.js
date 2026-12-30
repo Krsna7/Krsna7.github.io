@@ -893,19 +893,16 @@ $('deployForm').addEventListener('submit', e => {
   SHAPES.forEach(s => s.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
   const MAPS = SHAPES.map(s => Array.from({ length: N }, (_, i) => s[Math.floor((i * s.length) / N)]));
   const cv = $('travel'), g = cv.getContext('2d'), heroCv = $('k7');
-  // Every square is its own particle with its own speed, patience and home in the open space.
-  const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, k: 28 + Math.random() * 50, d: Math.random() * 0.5, gp: 0, v: 2 + Math.random() * 3 }));
-  let active = false, lastScroll = -1e9, lastY = scrollY, last = 0, gather = 0;
+  // Every square is free. Underneath everything it always drifts on a slow, swirling current that
+  // covers the whole screen, at its own speed and depth. Forming a shape never pushes it around:
+  // the square simply eases from wherever it is drifting to its place, and eases back out again.
+  const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, wasWant = false;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
   addEventListener('pointermove', e => { bgx = e.clientX; bgy = e.clientY; }, { passive: true });
   addEventListener('pointerleave', () => { bgx = bgy = -999; });
-  // Scrolling kicks every square: the figure breaks apart and the squares scatter into the background.
-  addEventListener('scroll', () => {
-    const dy = scrollY - lastY; lastY = scrollY; lastScroll = performance.now();
-    if (REDUCED || !active) return;
-    const kick = Math.min(90, Math.abs(dy));
-    for (const p of P) { p.vy = cl(p.vy - dy * (1.5 + p.d * 5), -1400, 1400); p.vx = cl(p.vx + (Math.random() - 0.5) * kick * 9, -1400, 1400); }
-  }, { passive: true });
   // K7's world, behind the page. The sky follows your scroll from day to night, and a few small
   // agents quietly build workflows in the background: they carry blocks into place, wire them up,
   // get a check mark, and start again somewhere else. Everything here is dim on purpose.
@@ -1000,43 +997,44 @@ $('deployForm').addEventListener('submit', e => {
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), t = now / 1000; last = now;
+    const dS = scrollY - prevS; prevS = scrollY;
     drawWorld(W, H, t, dt, now);
     const show = ss(0.02, 0.2, cl(scrollY / (H * 0.7)));
     heroCv.style.opacity = String(1 - show);
     if (show <= 0) { active = false; return; }
     const hr = heroCv.getBoundingClientRect(), hcs = hr.width / TW, hch = hr.height / TH, hs = Math.min(hcs, hch) * 0.86;
-    if (!active) {   // first scroll: the squares start exactly where K7 stands, then fly off
-      active = true; gather = 1;
-      P.forEach((p, i) => { const c = MAPS[0][i]; p.x = hr.left + (c[0] + 0.5) * hcs; p.y = hr.top + (c[1] + 0.5) * hch; p.vx = (Math.random() - 0.5) * 500; p.vy = (Math.random() - 0.5) * 500; p.gp = 1; });
-    }
-    const stage = Math.min(5, Math.floor(stagePos() + 0.0001)), idle = REDUCED || now - lastScroll > 280;
+    if (!active) { active = true; for (const p of P) p.gp = 1; }   // they begin as K7, then let go
+    const stage = Math.min(5, Math.floor(stagePos() + 0.0001)), idle = REDUCED || now - lastScroll > 320;
     const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[stage];
-    // Where the shape forms: large, in the open background, alternating sides (centred on phones).
     const cell = Math.round(cl(Math.min(W, H) / 52, 7, 15)), fw = TW * cell, fh = TH * cell;
-    const ox = W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05, oy = (H - fh) / 2 + 20;
-    const want = idle && (hero || shape) ? 1 : 0;
-    gather += (want - gather) * (1 - Math.exp(-dt * (want ? 2.6 : 9)));
-    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ox = Math.round(W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
+    const want = idle && (hero || !!shape);
+    if (want && !wasWant) wantSince = now; wasWant = want;
     for (let i = 0; i < N; i++) {
       const p = P[i];
-      const gpWant = cl((gather - p.d) / 0.5); p.gp += (gpWant - p.gp) * (1 - Math.exp(-dt * 5));   // each square joins in its own time
-      let tx = p.x, ty = p.y, ts = cell * 0.42, tv = p.v, bright = 0.45;
+      if (!REDUCED) {
+        // the current: a smooth swirl with no sources or sinks, so the squares stay spread over the whole screen
+        const A = p.fx * 0.0042 + t * 0.21, B = p.fy * 0.005 - t * 0.17, Cc = (p.fx + p.fy) * 0.003 + t * 0.11;
+        let tvx = (-Math.sin(A) * Math.sin(B) + 0.6 * Math.cos(Cc)) * p.sp, tvy = (-Math.cos(A) * Math.cos(B) - 0.6 * Math.cos(Cc)) * p.sp;
+        const qx = p.fx - bgx, qy = p.fy - bgy, qd = Math.hypot(qx, qy);
+        if (qd < 150 && qd > 1) { const f = (1 - qd / 150) * 170; tvx += (qx / qd) * f; tvy += (qy / qd) * f; }   // they drift away from the pointer
+        const s2 = 1 - Math.exp(-dt * 2.2); p.vx += (tvx - p.vx) * s2; p.vy += (tvy - p.vy) * s2;
+        p.fx += p.vx * dt; p.fy += p.vy * dt - dS * p.depth;      // scrolling slides each square by its own depth
+        if (p.gp <= 0.02) { if (p.fx < -30) p.fx += W + 60; else if (p.fx > W + 30) p.fx -= W + 60; if (p.fy < -30) p.fy += H + 60; else if (p.fy > H + 30) p.fy -= H + 60; }
+      }
+      // each square joins and leaves in its own time, over its own duration
+      const goal = want && (REDUCED || now - wantSince > p.d * 1000) ? 1 : 0;
+      if (REDUCED) p.gp = goal; else if (p.gp < goal) p.gp = Math.min(1, p.gp + dt / p.din); else if (p.gp > goal) p.gp = Math.max(0, p.gp - dt / p.dout);
+      const e = ease(p.gp), near = 0.5 + p.depth * 0.6;
+      let tx = p.fx, ty = p.fy, ts = cell * 0.45 * near, tv = p.v, bright = 0.45 * near;
       if (hero) { const c = MAPS[0][i]; tx = hr.left + (c[0] + 0.5) * hcs; ty = hr.top + (c[1] + 0.5) * hch; ts = hs; tv = c[2]; bright = 1; }
       else if (shape) { const c = shape[i]; tx = ox + (c[0] + 0.5) * cell; ty = oy + (c[1] + 0.5) * cell; ts = cell - 1; tv = c[2]; bright = 0.5; }
-      if (REDUCED) { p.x = tx; p.y = ty; p.gp = hero || shape ? 1 : 0; if (!hero && !shape) { p.x = p.fx * W; p.y = p.fy * H; } }
-      else {
-        // free: drift on a slow current, loosely tied to a home spot so the field stays spread out
-        const ang = Math.sin(p.x * 0.004 + t * 0.3 + p.ph) * 3 + Math.cos(p.y * 0.005 - t * 0.2) * 2;
-        let ax = Math.cos(ang) * 46 + (p.fx * W - p.x) * 0.22, ay = Math.sin(ang) * 46 + (p.fy * H - p.y) * 0.22;
-        if (hero || shape) { ax = lp(ax, (tx - p.x) * p.k, p.gp); ay = lp(ay, (ty - p.y) * p.k, p.gp); }
-        // squares shy away from the pointer
-        const qx = p.x - bgx, qy = p.y - bgy, qd = Math.hypot(qx, qy);
-        if (qd < 130 && qd > 1) { const f = (1 - qd / 130) * 1400 * (1 - p.gp * 0.6); ax += (qx / qd) * f; ay += (qy / qd) * f; }
-        const damp = Math.exp(-dt * lp(1.3, 11, p.gp));
-        p.vx = (p.vx + ax * dt) * damp; p.vy = (p.vy + ay * dt) * damp; p.x += p.vx * dt; p.y += p.vy * dt;
-      }
-      const size = lp(cell * 0.42, ts, p.gp), val = lp(p.v, tv, p.gp), c = Math.round(18 + val * 25.5 * lp(0.45, bright, p.gp));
-      g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      let x = lp(p.fx, tx, e), y = lp(p.fy, ty, e);
+      if (e > 0 && e < 1) { const dx = tx - p.fx, dy = ty - p.fy, dl = Math.hypot(dx, dy) || 1, amp = Math.sin(Math.PI * e) * p.arc * Math.min(1, dl / 300); x += (-dy / dl) * amp; y += (dx / dl) * amp; }   // a gentle curved path
+      const size = lp(cell * 0.45 * near, ts, e), val = lp(p.v, tv, e), c = Math.round(18 + val * 25.5 * lp(0.45 * near, bright, e));
+      g.globalAlpha = show; g.fillStyle = `rgb(${c},${c},${c})`;
+      if (e >= 1) g.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
+      else g.fillRect(x - size / 2, y - size / 2, size, size);
     }
     g.globalAlpha = 1;
   };
