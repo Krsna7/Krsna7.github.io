@@ -27,7 +27,6 @@ const PROJECTS = [
 const WORK = [
   ['2024 – now', 'Oct 2024 · 2 yrs', 'Innover Digital', 'AI Engineer (GTM)', 'cases'],
   ['2024', 'Jun – Sep · 4 mo', 'IIT Indore', 'Research Intern · vision-language', 'projects'],
-  ['2020 – 2024', 'B.Tech · GPA 8.08', 'Delhi Technological Univ.', 'Electrical Engineering', 'about'],
 ];
 const SKILLS = [
   ['AI & agents', 'Agent Framework / LangGraph / LiveKit / MCP / multi-agent / guardrails / LLM-as-judge'],
@@ -35,6 +34,7 @@ const SKILLS = [
   ['Models & platforms', 'Azure AI Foundry / Azure OpenAI / OpenAI / Claude / Bedrock / Vertex AI'],
   ['ML & data', 'Databricks / PySpark / MLflow / AutoML / PyTorch / LoRA / OCR'],
   ['Cloud & backend', 'Azure / AWS / Terraform / Docker / GitHub Actions / FastAPI / NestJS / PostgreSQL', 'wide'],
+  ['Education', 'B.Tech, Electrical Engineering / Delhi Technological University / 2020 – 2024 / GPA 8.08', 'wide'],
   ['Languages', 'Python / TypeScript / C++ / SQL / Bash'],
   ['Certified', 'Claude Certified Architect / Azure Data Scientist Associate'],
 ];
@@ -321,19 +321,6 @@ function paint(canvas, art, time, raw) {
 }
 
 /* ---------- build the page ---------- */
-// Featured case studies in the hero carousel.
-const FEATURED = ['pipeline', 'accuracy', 'dag', 'genie', 'lifecycle'];
-const track = $('track');
-track.innerHTML = FEATURED.map(id => { const c = CASES.find(x => x.id === id); return `<article class="fcard" data-id="${c.id}"><div class="pic"><canvas data-art="${c.id}"></canvas></div><div class="txt"><h3>${esc(c.t)}</h3><p>${emph(c.d.split('. ')[0] + '.')}</p><div class="go"><button class="pill" type="button" data-open="${c.id}">Read more</button><button class="arw sm" type="button" data-open="${c.id}" aria-label="Read more">→</button></div></div></article>`; }).join('');
-const cards = [...track.children];
-const centre = () => { const r = track.getBoundingClientRect(), mid = r.left + r.width / 2; let best = 0, bd = 1e9; cards.forEach((c, i) => { const b = c.getBoundingClientRect(), dd = Math.abs(b.left + b.width / 2 - mid); if (dd < bd) { bd = dd; best = i; } }); cards.forEach((c, i) => c.classList.toggle('on', i === best)); return best; };
-track.addEventListener('scroll', () => requestAnimationFrame(centre), { passive: true });
-const step = dir => { const i = cl(centre() + dir, 0, cards.length - 1); cards[i].scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); };
-$('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1));
-track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
-track.tabIndex = 0;
-requestAnimationFrame(() => { cards[1].scrollIntoView({ block: 'nearest', inline: 'center' }); centre(); });
-
 // About: skill boxes.
 $('skills').innerHTML = SKILLS.map(([b, s, w], i) => `<div class="skill rv${w ? ' wide' : ''}" style="transition-delay:${i * 50}ms"><b>${esc(b)}</b><div>${esc(s)}</div></div>`).join('');
 
