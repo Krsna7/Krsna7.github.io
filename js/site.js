@@ -908,7 +908,7 @@ $('deployForm').addEventListener('submit', e => {
   // the square simply eases from wherever it is drifting to its place, and eases back out again.
   const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const projEls = [...document.querySelectorAll('.proj')], runEl = $('run'), eurusPin = document.querySelector('.pin[data-pin="eurus"]');
+  const projEls = [...document.querySelectorAll('.proj')], runEl = $('run'), eurusPin = [...document.querySelectorAll('.pin')].find(el => el.dataset && el.dataset.pin === 'eurus');
   let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, pinK = 0, curKey = null, pendKey = null, pendSince = 0, letGo = false, maxGp = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
