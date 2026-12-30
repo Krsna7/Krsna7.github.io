@@ -504,32 +504,40 @@ function k7Target(look = 0, blink = false, wave = 0, mood = 'idle') {
   const g = Array.from({ length: K7H }, () => Array(K7W).fill(-1));
   const set = (x, y, v) => { if (x >= 0 && x < K7W && y >= 0 && y < K7H) g[y][x] = v; };
   const shade = (x, y, base) => Math.max(1, Math.min(9, Math.round(base + 1.6 - (x + y) / (K7W + K7H) * 3.2)));
-  set(13, 1, 9); set(13, 2, 7); set(13, 3, 6);
-  for (let y = 4; y <= 15; y++) for (let x = 5; x <= 20; x++) { const corner = (y === 4 || y === 15) && (x === 5 || x === 20); if (!corner) set(x, y, shade(x, y, 6)); }
-  for (let y = 8; y <= 11; y++) { set(4, y, 4); set(3, y, 3); set(21, y, 4); set(22, y, 3); }
-  for (let y = 6; y <= 13; y++) for (let x = 7; x <= 18; x++) set(x, y, 1);
+  // rounded rectangle test
+  const rr = (x, y, x0, y0, x1, y1, r) => { if (x < x0 || x > x1 || y < y0 || y > y1) return false; const cx = x < x0 + r ? x0 + r : x > x1 - r ? x1 - r : x, cy = y < y0 + r ? y0 + r : y > y1 - r ? y1 - r : y; return Math.hypot(x - cx, y - cy) <= r + 0.3; };
+  // antenna: a round light on a short stem
+  for (const x of [12, 13]) { set(x, 0, 9); set(x, 1, 9); set(x, 2, 6); set(x, 3, 6); }
+  // big rounded head with small ear pods
+  for (let y = 4; y <= 16; y++) for (let x = 4; x <= 21; x++) if (rr(x, y, 4, 4, 21, 16, 3)) set(x, y, shade(x, y, 6));
+  for (let y = 9; y <= 11; y++) { set(2, y, 3); set(3, y, 4); set(22, y, 4); set(23, y, 3); }
+  // dark visor
+  for (let y = 7; y <= 13; y++) for (let x = 6; x <= 19; x++) if (rr(x, y, 6, 7, 19, 13, 2)) set(x, y, 1);
   const ex = Math.round(look);
   const eye = (cx, kind) => {
-    if (kind === 'open') { for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
+    if (kind === 'open') { for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
     if (kind === 'closed') { set(cx + ex, 9, 6); set(cx + 1 + ex, 9, 6); }
     if (kind === 'happy') { set(cx + ex, 9, 9); set(cx + 1 + ex, 8, 9); set(cx + 2 + ex, 9, 9); }
-    if (kind === 'big') { for (let dy = -1; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
-    if (kind === 'x') { set(cx - 1, 7, 9); set(cx + 1, 7, 9); set(cx, 8, 9); set(cx - 1, 9, 9); set(cx + 1, 9, 9); }
+    if (kind === 'big') { for (let dy = -1; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx + ex, 8 + dy, 9); }
+    if (kind === 'x') { set(cx - 1, 8, 9); set(cx + 1, 8, 9); set(cx, 9, 9); set(cx - 1, 10, 9); set(cx + 1, 10, 9); }
   };
   const L = mood === 'happy' ? 'happy' : mood === 'surprised' ? 'big' : mood === 'sleep' ? 'closed' : mood === 'dizzy' ? 'x' : blink ? 'closed' : 'open';
   const R = mood === 'wink' ? 'closed' : L;
   eye(mood === 'happy' ? 8 : 9, L); eye(mood === 'happy' ? 14 : 15, R);
-  if (mood === 'surprised') { set(12, 11, 7); set(13, 11, 7); set(11, 12, 7); set(14, 12, 7); set(12, 13, 7); set(13, 13, 7); }
+  if (mood === 'surprised') { set(12, 12, 7); set(13, 12, 7); }
   else if (mood === 'sleep') { set(12, 12, 5); set(13, 12, 5); }
   else if (mood === 'dizzy') { for (let x = 10; x <= 15; x++) set(x, 12, (x % 2) ? 6 : 3); }
-  else { const w = mood === 'happy' || mood === 'wink' ? 1 : 0; set(10 - w, 12, 5); for (let x = 11; x <= 14; x++) set(x, 12 + (w && (x === 11 || x === 14) ? 0 : 0), 6); set(15 + w, 12, 5); set(9 - w, 11, 4); set(16 + w, 11, 4); if (w) { set(11, 13, 6); set(12, 13, 6); set(13, 13, 6); set(14, 13, 6); } }
-  for (let x = 11; x <= 14; x++) { set(x, 16, 3); set(x, 17, 3); }
-  for (let y = 18; y <= 29; y++) for (let x = 4; x <= 21; x++) { const corner = y === 18 && (x === 4 || x === 21); if (!corner) set(x, y, shade(x, y, 5)); }
-  for (let y = 21; y <= 25; y++) for (let x = 9; x <= 16; x++) set(x, y, 2);
-  set(11, 23, 9); set(12, 23, 9); set(14, 23, 8); set(15, 23, 8);
-  for (let y = 19; y <= 26; y++) { set(1, y, 4); set(2, y, 5); }
-  if (wave) { for (let k = 0; k < 7; k++) { const x = 23 + (k > 3 ? 1 : 0) + (wave > 0 ? 0 : (k > 3 ? -1 : 0)); set(x, 19 - k, 5); set(x + 1, 19 - k, 4); } set(24, 11, 6); set(25, 11, 6); }
-  else for (let y = 19; y <= 26; y++) { set(23, y, 5); set(24, y, 4); }
+  else if (mood === 'happy' || mood === 'wink') { for (let x = 10; x <= 15; x++) set(x, 12, 6); set(11, 13, 6); set(12, 13, 6); set(13, 13, 6); set(14, 13, 6); }
+  else { for (let x = 11; x <= 14; x++) set(x, 12, 6); }
+  // neck, a plain rounded body, legs and feet
+  for (let x = 11; x <= 14; x++) set(x, 17, 3);
+  for (let y = 18; y <= 26; y++) for (let x = 7; x <= 18; x++) if (rr(x, y, 7, 18, 18, 26, 2)) set(x, y, shade(x, y, 5));
+  for (const x of [9, 10, 15, 16]) { set(x, 27, 4); set(x, 28, 4); }
+  for (const x of [8, 9, 10, 15, 16, 17]) set(x, 29, 6);
+  // arms with hands; the right one waves
+  for (let y = 19; y <= 24; y++) { set(4, y, 4); set(5, y, 4); } set(4, 25, 6); set(5, 25, 6);
+  if (wave) { for (let k = 0; k < 6; k++) { const x = 20 + Math.round(k * 0.6) + (wave > 0 ? 0 : (k > 3 ? 1 : 0)); set(x, 20 - k, 4); set(x + 1, 20 - k, 4); } const hx = 23 + (wave > 0 ? 0 : 1); set(hx, 14, 6); set(hx + 1, 14, 6); set(hx, 13, 6); set(hx + 1, 13, 6); }
+  else { for (let y = 19; y <= 24; y++) { set(20, y, 4); set(21, y, 4); } set(20, 25, 6); set(21, 25, 6); }
   return g;
 }
 const k7 = { mood: 'idle', until: 0, jumpUntil: 0, pokes: 0, lastActive: performance.now(), say: null };
@@ -573,7 +581,7 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
       let v = target < 0 ? lp(cur[y][x] * 0.35, 0, k) : lp(cur[y][x], target, k);
       if (target >= 0 && t > 1.8 && !REDUCED && k7.mood !== 'sleep') v += Math.sin(t * 1.3 + x * 0.4 + y * 0.3) * 0.35;
       if (mx >= 0) { const dd = Math.hypot(x + 0.5 - mx, y + 0.5 - my); if (dd < 4) v += (4 - dd) * (target >= 0 ? 0.9 : 0.6); }
-      if (ty === 1 && x === 13) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
+      if (ty <= 1 && (x === 12 || x === 13)) v = k7.mood === 'sleep' ? 3 : 5 + Math.abs(Math.sin(t * 3)) * 4;
       const px = x * cs + (cs - s) / 2, py = y * ch + (ch - s) / 2;
       if (v < 0.6) { g.fillStyle = '#1e1e1e'; g.fillRect(px + s * 0.42, py + s * 0.42, s * 0.16, s * 0.16); continue; }
       const lv = Math.max(0, Math.min(9, v)), c = Math.round(26 + lv * 25.5);
@@ -603,21 +611,32 @@ function k7Mood(m, ms = 1600) { k7.mood = m; k7.until = performance.now() + ms; 
     document.querySelectorAll('.big').forEach(b => { b._done = 0; resolve(b); });
   };
   if (playing) {
-    const cv = $('introCv'), g = cv.getContext('2d'), tgt = k7Target(0, false, 0, 'happy');
+    const cv = $('introCv'), g = cv.getContext('2d');
     $('introSkip').addEventListener('click', finish);
     addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
-    let t0 = null, cells = null;
+    let t0 = null, cells = null, mask = null;
     const step = now => {
       if (el._gone) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000;
       const W = innerWidth, H = innerHeight; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cells = null; }
       const cell = Math.max(10, Math.floor(Math.min(W / 30, H / 40))), cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-      if (!cells) cells = Array.from({ length: cols * rows }, () => [Math.floor(Math.random() * 10), Math.random()]);
-      const ox = Math.floor((cols - K7W) / 2), oy = Math.max(1, Math.floor((rows - K7H) / 2) - 2);
+      if (!cells) {
+        cells = Array.from({ length: cols * rows }, () => [Math.floor(Math.random() * 10), Math.random()]);
+        // Write the name small, then read it back cell by cell: lit cells become the target.
+        mask = null;
+        try {
+          const m = document.createElement('canvas'); m.width = cols; m.height = rows; const mg = m.getContext('2d');
+          const fs = Math.floor(Math.min((cols * 0.84) / 4.2, rows * 0.3));
+          mg.fillStyle = '#fff'; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.font = `700 ${fs}px "Fira Code", Menlo, monospace`;
+          mg.fillText('KRISHNA', cols / 2, rows * 0.36); mg.fillText('NIMMALA', cols / 2, rows * 0.36 + fs * 1.05);
+          const id = mg.getImageData(0, 0, cols, rows);
+          if (id && id.data) mask = Array.from({ length: cols * rows }, (_, k) => (id.data[k * 4 + 3] > 110 ? 9 : -1));
+        } catch (e) {}
+      }
       g.fillStyle = '#121212'; g.fillRect(0, 0, W, H);
       g.font = `500 ${cell * 0.55}px "Fira Code", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const c = cells[y * cols + x]; if (Math.random() < 0.04) c[0] = Math.floor(Math.random() * 10);
-        const kx = x - ox, ky = y - oy, v = kx >= 0 && kx < K7W && ky >= 0 && ky < K7H ? tgt[ky][kx] : -1;
+        const v = mask ? mask[y * cols + x] : -1;
         const k = v >= 0 ? ss(0.7 + c[1] * 0.8, 1.3 + c[1] * 0.8, t) : 0;
         if (k > 0) {
           const lv = lp(c[0], v, k), col = Math.round(26 + lv * 25.5 * k);
