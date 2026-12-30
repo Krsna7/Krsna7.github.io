@@ -78,7 +78,7 @@ nav.main a:hover, nav.main a.on { color: var(--fg); }
 .photo { border-radius: 22px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 5; position: relative; background: #1a1a1a; }
 .photo canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .photo figcaption { position: absolute; left: 14px; bottom: 12px; font: 400 12px var(--mono); color: var(--mut); }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .facts div { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
 .facts b { display: block; font: 600 24px var(--mono); }
 .facts span { font-size: 13px; color: var(--mut); }

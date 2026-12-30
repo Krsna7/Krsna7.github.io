@@ -366,12 +366,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.con
 // Attach every demo canvas.
 document.querySelectorAll('canvas[data-art]').forEach(c => attach(c, c.dataset.art));
 
-// Pixel portrait placeholder in the photo frame: the guide robot, until a real photo goes in.
-{ const c = $('photo'), g = c.getContext('2d'); g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 40, 50);
-  for (let y = 0; y < 50; y += 2) for (let x = 0; x < 40; x += 2) { g.fillStyle = (x * 7 + y * 3) % 13 < 2 ? '#262626' : '#1f1f1f'; g.fillRect(x, y, 1, 1); }
-  const R = ['....######....', '...########...', '..##########..', '..#..####..#..', '..#..####..#..', '..##########..', '...###..###...', '....######....', '......##......', '..##########..', '.############.', '##############', '##############', '##############'];
-  R.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') { g.fillStyle = j > 8 ? '#5c5c5c' : '#d9d9d9'; g.fillRect(13 + i, 18 + j, 1, 1); } })); }
-
 // Header border once you scroll; nav highlights the section in view.
 const hdr = $('hdr'); addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 8), { passive: true });
 const navLinks = [...document.querySelectorAll('nav.main a')];
