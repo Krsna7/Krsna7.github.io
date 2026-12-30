@@ -892,7 +892,7 @@ $('deployForm').addEventListener('submit', e => {
   const P = Array.from({ length: N }, () => ({ fx: Math.random() * innerWidth, fy: Math.random() * innerHeight, vx: 0, vy: 0, sp: 22 + Math.random() * 55, depth: 0.25 + Math.random() * 0.75, d: Math.random() * 0.7, din: 0.9 + Math.random() * 0.7, dout: 0.7 + Math.random() * 0.8, arc: (Math.random() * 2 - 1) * 70, gp: 0, v: 2 + Math.random() * 3 }));
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const projEls = [...document.querySelectorAll('.proj')];
-  let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, wasWant = false, holdS = 0, holdStage = -1, pinK = 0;
+  let active = false, lastScroll = -1e9, prevS = scrollY, last = 0, wantSince = 0, pinK = 0, curKey = null, pendKey = null, pendSince = 0, letGo = false, maxGp = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   let bgx = -999, bgy = -999;
   addEventListener('pointermove', e => { bgx = e.clientX; bgy = e.clientY; }, { passive: true });
@@ -999,20 +999,27 @@ $('deployForm').addEventListener('submit', e => {
     heroCv.style.opacity = String(1 - show);
     if (show <= 0) { active = false; return; }
     const hr = heroCv.getBoundingClientRect(), hcs = hr.width / TW, hch = hr.height / TH, hs = Math.min(hcs, hch) * 0.86;
-    if (!active) { active = true; for (const p of P) p.gp = 1; }   // they begin as K7, then let go
-    const stage = Math.min(5, Math.floor(stagePos() + 0.0001)), idle = REDUCED || now - lastScroll > 320;
+    if (!active) { active = true; curKey = 'h'; pendKey = 'h'; letGo = false; for (const p of P) p.gp = 1; }   // they begin as K7
+    const stage = Math.min(5, Math.floor(stagePos() + 0.0001));
     // In the projects section the shape follows the project you are looking at:
     // Eurus → speech bubble, Pam → microphone, satellite research → satellite.
     let shapeIdx = stage;
     if (stage === 3) { let best = 0, bd = 1e9; projEls.forEach((el, k) => { const r = el.getBoundingClientRect(), dd = Math.abs((r.top + r.bottom) / 2 - H / 2); if (dd < bd) { bd = dd; best = k; } }); shapeIdx = [3, 6, 7][best] || 3; }
-    const hero = stage === 0 && hr.bottom > 140, shape = stage === 0 ? null : MAPS[shapeIdx];
+    // The shape belongs to the place on the page, not to the scroll gesture. Scrolling inside one
+    // section (or through a long pinned scene) leaves it exactly as it is. Only when you arrive
+    // somewhere new, and stay there a moment, do the squares let go once and gather into the next shape.
+    const key = stage === 0 ? (hr.bottom > 140 ? 'h' : null) : shapeIdx;
+    if (!pin && key !== pendKey) { pendKey = key; pendSince = now; }   // a pinned scene keeps whatever shape it started with
+    if (pendKey === curKey) { if (letGo) { letGo = false; wantSince = now; } }
+    else if (REDUCED) curKey = pendKey;
+    else if (now - pendSince > 260) letGo = true;
+    if (letGo && maxGp <= 0.02) { curKey = pendKey; letGo = false; wantSince = now; }
+    const hero = curKey === 'h', shape = hero || curKey == null ? null : MAPS[curKey];
+    const want = curKey != null && !letGo;
     const cell = Math.round(cl(Math.min(W, H) / 62, 6, 13)), fw = TW * cell, fh = TH * cell;
-    const ox = Math.round(W < 900 ? (W - fw) / 2 : stage % 2 ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
-    // A shape forms once the scroll rests, then holds through small scroll movements; it only lets go
-    // after a real move (about 160px) or a change of section. Pinned scenes keep the squares drifting.
-    const held = wasWant && shapeIdx === holdStage && Math.abs(scrollY - holdS) < 160;
-    const want = !pin && (hero || !!shape) && (idle || held);
-    if (want && !wasWant) { wantSince = now; holdS = scrollY; holdStage = shapeIdx; } wasWant = want;
+    const side = curKey === 2 || curKey === 4 ? 0 : 1;   // work and case studies sit on the left, the rest on the right
+    const ox = Math.round(W < 900 ? (W - fw) / 2 : side ? W - fw - W * 0.05 : W * 0.05), oy = Math.round((H - fh) / 2 + 20);
+    let mg = 0;
     for (let i = 0; i < N; i++) {
       const p = P[i];
       if (!REDUCED) {
@@ -1028,6 +1035,7 @@ $('deployForm').addEventListener('submit', e => {
       // each square joins and leaves in its own time, over its own duration
       const goal = want && (REDUCED || now - wantSince > p.d * 1000) ? 1 : 0;
       if (REDUCED) p.gp = goal; else if (p.gp < goal) p.gp = Math.min(1, p.gp + dt / p.din); else if (p.gp > goal) p.gp = Math.max(0, p.gp - dt / p.dout);
+      if (p.gp > mg) mg = p.gp;
       const e = ease(p.gp), near = 0.5 + p.depth * 0.6;
       let tx = p.fx, ty = p.fy, ts = cell * 0.45 * near, tv = p.v, bright = 0.45 * near;
       if (hero) { const c = MAPS[0][i]; tx = hr.left + (c[0] + 0.5) * hcs; ty = hr.top + (c[1] + 0.5) * hch; ts = hs; tv = c[2]; bright = 1; }
@@ -1039,7 +1047,7 @@ $('deployForm').addEventListener('submit', e => {
       if (e >= 1) g.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
       else g.fillRect(x - size / 2, y - size / 2, size, size);
     }
-    g.globalAlpha = 1;
+    maxGp = mg; g.globalAlpha = 1;
   };
 }
 
